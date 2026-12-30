@@ -1,0 +1,616 @@
+import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  ShieldCheck,
+  AlertCircle,
+  Play,
+  XCircle,
+  Trash2,
+  Plus,
+  CheckCircle2,
+  Loader2,
+  ChevronRight,
+} from 'lucide-react';
+import { TOOLS_BY_SLUG } from '../config/tools';
+import { SITE_CONFIG } from '../config/site';
+import { useApp } from '../context/AppContext';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import { process } from '../services/processor';
+import { readImageDimensions, isHeicFile } from '../utils/image';
+import { formatBytes, isAbortError } from '../utils/format';
+import { ToolIcon } from '../components/Icon';
+import { UploadDropzone } from '../components/UploadDropzone';
+import { ResultPanel } from '../components/ResultPanel';
+import { FaqAccordion } from '../components/FaqAccordion';
+import { StandardControls } from '../components/workspaces/StandardControls';
+import { NotFoundPage } from './NotFoundPage';
+
+const CropWorkspace = lazy(() => import('../components/workspaces/CropWorkspace').then((m) => ({ default: m.CropWorkspace })));
+const RotateWorkspace = lazy(() => import('../components/workspaces/RotateWorkspace').then((m) => ({ default: m.RotateWorkspace })));
+const EnhanceWorkspace = lazy(() => import('../components/workspaces/EnhanceWorkspace').then((m) => ({ default: m.EnhanceWorkspace })));
+const BgRemoveWorkspace = lazy(() => import('../components/workspaces/BgRemoveWorkspace').then((m) => ({ default: m.BgRemoveWorkspace })));
+const BrushInpaintWorkspace = lazy(() => import('../components/workspaces/BrushInpaintWorkspace').then((m) => ({ default: m.BrushInpaintWorkspace })));
+const PdfWorkspace = lazy(() => import('../components/workspaces/PdfWorkspace').then((m) => ({ default: m.PdfWorkspace })));
+const PassportWorkspace = lazy(() => import('../components/workspaces/PassportWorkspace').then((m) => ({ default: m.PassportWorkspace })));
+const SocialWorkspace = lazy(() => import('../components/workspaces/SocialWorkspace').then((m) => ({ default: m.SocialWorkspace })));
+
+export function ToolPage() {
+  const { slug } = useParams();
+  const tool = TOOLS_BY_SLUG[slug];
+
+  useDocumentMeta(
+    tool ? tool.metaTitle : `Not Found — ${SITE_CONFIG.name}`,
+    tool ? tool.metaDescription : ''
+  );
+
+  if (!tool) return <NotFoundPage />;
+  return <ToolWorkspace key={tool.id} tool={tool} />;
+}
+
+function ToolWorkspace({ tool }) {
+  const { consumeHandoffFiles } = useApp();
+  const [files, setFiles] = useState([]);
+  const [fileUrls, setFileUrls] = useState([]);
+  const [metas, setMetas] = useState([]);
+  const [options, setOptions] = useState({ ...tool.defaultOptions });
+  const [status, setStatus] = useState('empty'); // empty | ready | processing | success | error
+  const [progress, setProgress] = useState({ percent: 0, message: '', loaded: 0, total: 0 });
+  const [perFileStatus, setPerFileStatus] = useState({});
+  const [results, setResults] = useState([]);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const abortRef = useRef(null);
+  const urlsRef = useRef([]);
+
+  // Clean up object URLs on unmount
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+      urlsRef.current.forEach((u) => {
+        if (u) URL.revokeObjectURL(u);
+      });
+    };
+  }, []);
+
+  const loadIncomingFiles = useCallback(async (incoming, append = false) => {
+    if (!incoming?.length) return;
+    setErrorMsg('');
+    setResults([]);
+    setPerFileStatus({});
+
+    const nextFiles = append ? [...files, ...incoming] : incoming;
+    const newUrls = incoming.map((f) => (isHeicFile(f) ? null : URL.createObjectURL(f)));
+    const nextUrls = append ? [...fileUrls, ...newUrls] : newUrls;
+
+    if (!append) {
+      urlsRef.current.forEach((u) => u && URL.revokeObjectURL(u));
+    }
+    urlsRef.current = nextUrls;
+
+    const newMetas = await Promise.all(
+      incoming.map(async (f) => {
+        try {
+          return await readImageDimensions(f);
+        } catch (err) {
+          return { width: null, height: null, error: err.message };
+        }
+      })
+    );
+
+    const nextMetas = append ? [...metas, ...newMetas] : newMetas;
+    const firstError = nextMetas.find((m) => m?.error);
+    if (firstError && nextFiles.length === 1) {
+      setErrorMsg(firstError.error);
+      setFiles([]);
+      setFileUrls([]);
+      setMetas([]);
+      setStatus('error');
+      return;
+    }
+
+    setFiles(nextFiles);
+    setFileUrls(nextUrls);
+    setMetas(nextMetas);
+    setStatus('ready');
+
+    // Pre-fill resize width/height for single image resizer
+    if (tool.id === 'image-resizer' && nextMetas[0]?.width && !append) {
+      setOptions((prev) => ({
+        ...prev,
+        width: nextMetas[0].width,
+        height: nextMetas[0].height,
+      }));
+    }
+  }, [files, fileUrls, metas, tool.id]);
+
+  // Accept handoff files sent from Home or "Send to another tool"
+  useEffect(() => {
+    const incoming = consumeHandoffFiles();
+    if (incoming.length > 0) {
+      loadIncomingFiles(tool.multiple ? incoming : [incoming[0]]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleReset = () => {
+    abortRef.current?.abort();
+    urlsRef.current.forEach((u) => u && URL.revokeObjectURL(u));
+    urlsRef.current = [];
+    setFiles([]);
+    setFileUrls([]);
+    setMetas([]);
+    setResults([]);
+    setErrorMsg('');
+    setPerFileStatus({});
+    setProgress({ percent: 0, message: '', loaded: 0, total: 0 });
+    setOptions({ ...tool.defaultOptions });
+    setStatus('empty');
+  };
+
+  const handleRemoveFile = (idx) => {
+    const url = fileUrls[idx];
+    if (url) URL.revokeObjectURL(url);
+    const nf = files.filter((_, i) => i !== idx);
+    const nu = fileUrls.filter((_, i) => i !== idx);
+    const nm = metas.filter((_, i) => i !== idx);
+    urlsRef.current = nu;
+    setFiles(nf);
+    setFileUrls(nu);
+    setMetas(nm);
+    if (!nf.length) setStatus('empty');
+  };
+
+  const handleReorder = (from, to) => {
+    if (to < 0 || to >= files.length) return;
+    const swap = (arr) => {
+      const copy = [...arr];
+      const [item] = copy.splice(from, 1);
+      copy.splice(to, 0, item);
+      return copy;
+    };
+    const nu = swap(fileUrls);
+    urlsRef.current = nu;
+    setFiles(swap(files));
+    setFileUrls(nu);
+    setMetas(swap(metas));
+  };
+
+  const handleProcess = async (overrideOptions) => {
+    if (!files.length) return;
+    setErrorMsg('');
+    setStatus('processing');
+    setProgress({ percent: 0, message: 'Starting…', loaded: 0, total: 0 });
+    setPerFileStatus({});
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    try {
+      const out = await process(
+        tool.id,
+        files,
+        overrideOptions || options,
+        (p) => {
+          setProgress((prev) => ({ ...prev, ...p }));
+          if (typeof p.fileIndex === 'number' && p.fileStatus) {
+            setPerFileStatus((prev) => ({
+              ...prev,
+              [p.fileIndex]: { status: p.fileStatus, error: p.error || null },
+            }));
+          }
+        },
+        controller.signal
+      );
+
+      setResults(out);
+      const anyOk = out.some((r) => r.ok);
+      if (!anyOk && out[0]?.error) {
+        setErrorMsg(out[0].error);
+        setStatus('error');
+      } else {
+        setStatus('success');
+      }
+    } catch (err) {
+      if (isAbortError(err)) {
+        setStatus('ready');
+        setProgress({ percent: 0, message: 'Cancelled.', loaded: 0, total: 0 });
+        return;
+      }
+      setErrorMsg(err?.message || 'Processing failed. Try another image or smaller dimensions.');
+      setStatus('error');
+    }
+  };
+
+  const primaryFile = files[0] || null;
+  const primaryUrl = fileUrls[0] || null;
+  const primaryMeta = metas[0] || null;
+  const isBusy = status === 'processing';
+  const catClass =
+    tool.category === 'ai' ? 'cat-ai' : tool.category === 'convert' ? 'cat-convert' : '';
+
+  const renderProgress = () => (
+    <div className="progress-box" role="status" aria-live="polite">
+      <div className="progress-head">
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <Loader2 size={16} className="spin" aria-hidden="true" />
+          {progress.message || 'Processing…'}
+        </span>
+        <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>
+          {progress.percent || 0}%
+        </span>
+      </div>
+      <div className="progress-track">
+        <div
+          className="progress-fill"
+          style={{ width: `${Math.max(3, progress.percent || 0)}%` }}
+        />
+      </div>
+      {progress.total > 0 && (
+        <span className="control-hint">
+          {formatBytes(progress.loaded)} / {formatBytes(progress.total)}
+        </span>
+      )}
+      <button
+        type="button"
+        className="btn btn-danger btn-sm"
+        onClick={() => abortRef.current?.abort()}
+      >
+        <XCircle size={15} /> Cancel
+      </button>
+    </div>
+  );
+
+  const renderActiveWorkspace = () => {
+    if (tool.workspace === 'bg-remove') {
+      return (
+        <BgRemoveWorkspace
+          file={primaryFile}
+          imageUrl={primaryUrl}
+          options={options}
+          setOptions={setOptions}
+          onReset={handleReset}
+        />
+      );
+    }
+
+    if (status === 'processing') {
+      return (
+        <div className="stage-card" style={{ padding: 28, maxWidth: 680, margin: '0 auto' }}>
+          {renderProgress()}
+          {tool.multiple && files.length > 1 && (
+            <div className="batch-list" style={{ padding: '16px 0 0' }}>
+              {files.map((f, i) => {
+                const st = perFileStatus[i]?.status;
+                return (
+                  <div key={`${f.name}-${i}`} className="batch-item">
+                    <div className="batch-meta">
+                      <div className="batch-name">{f.name}</div>
+                      <div className="batch-sub">
+                        {st === 'done'
+                          ? 'Done'
+                          : st === 'error'
+                          ? perFileStatus[i]?.error || 'Error'
+                          : st === 'processing'
+                          ? 'Processing…'
+                          : 'Waiting'}
+                      </div>
+                    </div>
+                    {st === 'done' && <CheckCircle2 size={18} color="var(--success)" />}
+                    {st === 'error' && <AlertCircle size={18} color="var(--danger)" />}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    if (tool.workspace === 'crop') {
+      return (
+        <CropWorkspace
+          imageUrl={primaryUrl}
+          meta={primaryMeta}
+          options={options}
+          setOptions={setOptions}
+          onProcess={handleProcess}
+          busy={isBusy}
+        />
+      );
+    }
+
+    if (tool.workspace === 'rotate') {
+      return (
+        <RotateWorkspace
+          imageUrl={primaryUrl}
+          options={options}
+          setOptions={setOptions}
+          onProcess={handleProcess}
+          busy={isBusy}
+        />
+      );
+    }
+
+    if (tool.workspace === 'enhance') {
+      return (
+        <EnhanceWorkspace
+          file={primaryFile}
+          options={options}
+          setOptions={setOptions}
+          onProcess={handleProcess}
+          busy={isBusy}
+        />
+      );
+    }
+
+    if (tool.workspace === 'inpaint' || tool.workspace === 'restore' || tool.workspace === 'watermark') {
+      return (
+        <BrushInpaintWorkspace
+          tool={tool}
+          imageUrl={primaryUrl}
+          meta={primaryMeta}
+          options={options}
+          setOptions={setOptions}
+          onProcess={handleProcess}
+          busy={isBusy}
+        />
+      );
+    }
+
+    if (tool.workspace === 'pdf') {
+      return (
+        <PdfWorkspace
+          files={files}
+          thumbUrls={fileUrls}
+          onReorder={handleReorder}
+          onRemove={handleRemoveFile}
+          onAddMore={(more) => loadIncomingFiles(more, true)}
+          options={options}
+          setOptions={setOptions}
+          onProcess={handleProcess}
+          busy={isBusy}
+        />
+      );
+    }
+
+    if (tool.workspace === 'passport') {
+      return (
+        <PassportWorkspace
+          file={primaryFile}
+          options={options}
+          setOptions={setOptions}
+          onProcess={handleProcess}
+          busy={isBusy}
+        />
+      );
+    }
+
+    if (tool.workspace === 'social') {
+      return (
+        <SocialWorkspace
+          imageUrl={primaryUrl}
+          options={options}
+          setOptions={setOptions}
+          onProcess={handleProcess}
+          busy={isBusy}
+        />
+      );
+    }
+
+    // Standard / Batch workspace
+    return (
+      <div className="workspace-grid">
+        <div className="stage-card">
+          <div className="stage-toolbar">
+            <div className="stage-file-meta">
+              {files.length === 1 ? (
+                <>
+                  <strong>{primaryFile.name}</strong>
+                  {primaryMeta?.width && primaryMeta?.height && (
+                    <span>{primaryMeta.width} × {primaryMeta.height}px</span>
+                  )}
+                  <span>{formatBytes(primaryFile.size)}</span>
+                </>
+              ) : (
+                <span><strong>{files.length}</strong> files selected</span>
+              )}
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {tool.multiple && (
+                <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
+                  <Plus size={15} /> Add more
+                  <input
+                    type="file"
+                    accept={tool.accept}
+                    multiple
+                    className="sr-only"
+                    onChange={(e) => {
+                      if (e.target.files?.length) loadIncomingFiles(Array.from(e.target.files), true);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
+              )}
+              <button type="button" className="btn btn-ghost btn-sm" onClick={handleReset}>
+                Clear
+              </button>
+            </div>
+          </div>
+
+          {files.length === 1 ? (
+            <div className="stage-canvas-area checkerboard">
+              {primaryUrl ? (
+                <img src={primaryUrl} alt={primaryFile.name} className="stage-img" />
+              ) : (
+                <div style={{ textAlign: 'center', padding: 32 }}>
+                  <ToolIcon name={tool.icon} size={40} />
+                  <p style={{ marginTop: 10, fontSize: 14 }}>
+                    Preview will appear after HEIC decoding completes.
+                  </p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="batch-list">
+              {files.map((f, idx) => (
+                <div key={`${f.name}-${idx}`} className="batch-item">
+                  {fileUrls[idx] && <img src={fileUrls[idx]} alt={f.name} className="batch-thumb" />}
+                  <div className="batch-meta">
+                    <div className="batch-name">{f.name}</div>
+                    <div className="batch-sub">
+                      {metas[idx]?.width ? `${metas[idx].width} × ${metas[idx].height}px · ` : ''}
+                      {formatBytes(f.size)}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    style={{ width: 38, height: 38 }}
+                    onClick={() => handleRemoveFile(idx)}
+                    aria-label={`Remove ${f.name}`}
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <aside className="controls-panel">
+          <StandardControls
+            tool={tool}
+            options={options}
+            setOptions={setOptions}
+            primaryMeta={primaryMeta}
+          />
+          <button
+            type="button"
+            className="btn btn-primary btn-lg btn-block"
+            disabled={isBusy}
+            onClick={() => handleProcess(options)}
+          >
+            <Play size={17} />
+            {files.length > 1 ? `Process ${files.length} files` : `Process Image`}
+          </button>
+        </aside>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      <section className="tool-page-head">
+        <div className="tool-page-head-inner">
+          <nav className="breadcrumb" aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <ChevronRight size={14} aria-hidden="true" />
+            <Link to="/tools">Tools</Link>
+            <ChevronRight size={14} aria-hidden="true" />
+            <span style={{ color: 'var(--text)' }}>{tool.name}</span>
+          </nav>
+
+          <div className="tool-head-row">
+            <div className="tool-head-title">
+              <div className={`tool-icon ${catClass}`} style={{ width: 48, height: 48 }}>
+                <ToolIcon name={tool.icon} size={24} />
+              </div>
+              <div>
+                <h1>{tool.name}</h1>
+                <p style={{ fontSize: 14, marginTop: 2 }}>{tool.shortDesc}</p>
+              </div>
+            </div>
+            <span className="privacy-pill">
+              <ShieldCheck size={14} aria-hidden="true" />
+              Processed on your device
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section className="workspace-section">
+        <div className="workspace-inner">
+          {errorMsg && status === 'error' && (
+            <div className="alert alert-danger" role="alert" style={{ marginBottom: 16 }}>
+              <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+              <div style={{ flex: 1 }}>
+                <strong>Something went wrong: </strong>
+                {errorMsg}
+              </div>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={files.length ? () => setStatus('ready') : handleReset}
+              >
+                {files.length ? 'Back to editor' : 'Try another file'}
+              </button>
+            </div>
+          )}
+
+          {status === 'empty' && (
+            <div style={{ maxWidth: 760, margin: '0 auto' }}>
+              <UploadDropzone
+                accept={tool.accept}
+                acceptLabel={tool.acceptLabel}
+                multiple={tool.multiple}
+                title={`Drop ${tool.multiple ? 'images' : 'an image'} for ${tool.name}`}
+                onFiles={(incoming) => loadIncomingFiles(incoming)}
+              />
+              {tool.limitation && (
+                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 12, textAlign: 'center' }}>
+                  Note: {tool.limitation}
+                </p>
+              )}
+            </div>
+          )}
+
+          {(status === 'ready' || status === 'processing' || (status === 'error' && files.length > 0)) && (
+            <Suspense
+              fallback={
+                <div className="stage-card" style={{ padding: 40, textAlign: 'center' }}>
+                  <Loader2 size={24} className="spin" style={{ margin: '0 auto 10px' }} />
+                  <p>Loading workspace…</p>
+                </div>
+              }
+            >
+              {renderActiveWorkspace()}
+            </Suspense>
+          )}
+
+          {status === 'success' && (
+            <ResultPanel
+              tool={tool}
+              results={results}
+              beforeUrl={primaryUrl}
+              onReset={handleReset}
+            />
+          )}
+        </div>
+      </section>
+
+      {/* How-to & FAQ */}
+      <section className="section section-subtle">
+        <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 32 }}>
+          <div>
+            <h2 style={{ fontSize: '1.35rem', marginBottom: 14 }}>How to use {tool.name}</h2>
+            <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 10, color: 'var(--text-secondary)', fontSize: 14.5 }}>
+              {tool.howTo.map((step, i) => (
+                <li key={i}>{step}</li>
+              ))}
+            </ol>
+            {tool.limitation && (
+              <div className="alert alert-info" style={{ marginTop: 16, fontSize: 13 }}>
+                <span><strong>Limits &amp; notes:</strong> {tool.limitation}</span>
+              </div>
+            )}
+          </div>
+
+          <div>
+            <h2 style={{ fontSize: '1.35rem', marginBottom: 14 }}>FAQ</h2>
+            <FaqAccordion items={tool.faq} />
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}

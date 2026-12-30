@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PixelKit — Free On-Device Image Tools</title>
+    <meta
+      name="description"
+      content="Edit, compress, convert, resize, upscale, and remove backgrounds from images right in your browser. Files never leave your device."
+    />
+    <meta name="theme-color" content="#FAF9F6" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('pixelkit-theme');
+          var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {}
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-B9iE_MMS.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/react-q9tXz4_1.js">
+    <link rel="modulepreload" crossorigin href="/assets/motion-Y-oK16O1.js">
+    <link rel="modulepreload" crossorigin href="/assets/icons-DwpaVxE5.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-BFaEepum.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
