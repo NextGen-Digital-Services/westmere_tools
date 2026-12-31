@@ -1,42 +1,52 @@
 :root {
-  /* Light theme — solid flat palette */
-  --bg: #FAF9F6;
-  --bg-subtle: #F2F0EA;
+  /* Light theme — WESTMERE TOOLS solid flat palette */
+  --bg: #F5F1E8;
+  --bg-subtle: #ECE7DC;
   --surface: #FFFFFF;
-  --surface-hover: #F6F5F1;
-  --surface-active: #ECEAE3;
+  --surface-hover: #FAF8F3;
+  --surface-active: #EFECE3;
 
-  --text: #15171C;
-  --text-secondary: #4A4E59;
-  --text-muted: #676C78;
+  --navy: #0B1F3A;
+  --navy-hover: #132C4E;
+  --navy-active: #07162A;
+  --navy-soft: #E8ECF2;
 
-  --primary: #2F4BE0;
-  --primary-hover: #253EC2;
-  --primary-active: #1D32A3;
-  --primary-soft: #EEF1FD;
+  --gold: #C9A24B;
+  --gold-hover: #B8913A;
+  --gold-soft: #F7F1E2;
+  --gold-text: #6E5211; /* high contrast on light surfaces */
+
+  --text: #0F1724;
+  --text-secondary: #374151;
+  --text-muted: #566070;
+
+  --primary: #0B1F3A;
+  --primary-hover: #132C4E;
+  --primary-active: #07162A;
+  --primary-soft: #E8ECF2;
   --primary-text: #FFFFFF;
 
-  --accent: #FF6B3D;
-  --accent-hover: #EA5A2D;
-  --accent-soft: #FFF1EC;
-  --accent-text: #15171C;
+  --accent: #C9A24B;
+  --accent-hover: #B8913A;
+  --accent-soft: #F7F1E2;
+  --accent-text: #0B1F3A;
 
-  --border: #E4E2DC;
-  --border-strong: #CCC9C0;
+  --border: #DDD7CA;
+  --border-strong: #C2BAA9;
 
-  --success: #16794B;
-  --success-soft: #EAF6F0;
-  --warning: #9A5B00;
-  --warning-soft: #FFF5E6;
-  --danger: #C62828;
+  --success: #166534;
+  --success-soft: #E8F5EE;
+  --warning: #854D0E;
+  --warning-soft: #FEF4DF;
+  --danger: #B91C1C;
   --danger-soft: #FDECEC;
 
   /* Checkerboard for transparent previews (flat colors) */
   --checker-a: #FFFFFF;
-  --checker-b: #E8E6E0;
+  --checker-b: #E5E0D5;
 
-  /* Typography */
-  --font-heading: 'Sora', system-ui, -apple-system, sans-serif;
+  /* Typography — Inter throughout */
+  --font-heading: 'Inter', system-ui, -apple-system, sans-serif;
   --font-body: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
@@ -67,47 +77,57 @@
   --sidebar-width: 340px;
 
   /* Solid subtle elevation (no glow/blur) */
-  --shadow-xs: 0 1px 2px rgba(21, 23, 28, 0.05);
-  --shadow-sm: 0 2px 6px rgba(21, 23, 28, 0.06);
-  --shadow-md: 0 8px 24px rgba(21, 23, 28, 0.1);
+  --shadow-xs: 0 1px 2px rgba(11, 31, 58, 0.05);
+  --shadow-sm: 0 2px 6px rgba(11, 31, 58, 0.07);
+  --shadow-md: 0 10px 28px rgba(11, 31, 58, 0.12);
 }
 
 [data-theme='dark'] {
-  --bg: #111318;
-  --bg-subtle: #181B22;
-  --surface: #1B1F27;
-  --surface-hover: #232833;
-  --surface-active: #2A303D;
+  --bg: #081220;
+  --bg-subtle: #0D1B2E;
+  --surface: #11243D;
+  --surface-hover: #172F4F;
+  --surface-active: #1D395E;
 
-  --text: #F4F5F7;
-  --text-secondary: #C2C7D1;
-  --text-muted: #989FAD;
+  --navy: #0B1F3A;
+  --navy-hover: #132C4E;
+  --navy-active: #07162A;
+  --navy-soft: #172F4F;
 
-  --primary: #5D78FF;
-  --primary-hover: #738BFF;
-  --primary-active: #4763EB;
-  --primary-soft: #1E2747;
-  --primary-text: #FFFFFF;
+  --gold: #D4B161;
+  --gold-hover: #E0C27C;
+  --gold-soft: #2C2617;
+  --gold-text: #E5C882;
 
-  --accent: #FF7A52;
-  --accent-hover: #FF8E6B;
-  --accent-soft: #38211B;
-  --accent-text: #111318;
+  --text: #F5F1E8;
+  --text-secondary: #D4CFC3;
+  --text-muted: #A9B1BD;
 
-  --border: #2C323E;
-  --border-strong: #3E4656;
+  --primary: #C9A24B;
+  --primary-hover: #D8B463;
+  --primary-active: #B8913A;
+  --primary-soft: #2C2617;
+  --primary-text: #0B1F3A;
 
-  --success: #45C486;
-  --success-soft: #152E23;
-  --warning: #F5B041;
-  --warning-soft: #332612;
-  --danger: #F26D6D;
-  --danger-soft: #381A1A;
+  --accent: #D4B161;
+  --accent-hover: #E0C27C;
+  --accent-soft: #2C2617;
+  --accent-text: #0B1F3A;
 
-  --checker-a: #252932;
-  --checker-b: #1B1E25;
+  --border: #233B5C;
+  --border-strong: #35527A;
+
+  --success: #52D08B;
+  --success-soft: #102B20;
+  --warning: #F5B94C;
+  --warning-soft: #2E2411;
+  --danger: #F87171;
+  --danger-soft: #361A1E;
+
+  --checker-a: #1C314F;
+  --checker-b: #13243B;
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.42);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.55);
 }

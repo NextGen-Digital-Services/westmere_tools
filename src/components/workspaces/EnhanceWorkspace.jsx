@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Sparkles } from 'lucide-react';
 import { decodeImage } from '../../utils/image';
-import { runEnhancePreview } from '../../engines/enhance';
+import { runEnhancePreview } from '../../engines/image/enhance';
 
 export function EnhanceWorkspace({ file, options, setOptions, onProcess, busy }) {
   const previewCanvasRef = useRef(null);

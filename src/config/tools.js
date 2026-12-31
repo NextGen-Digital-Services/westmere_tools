@@ -1,28 +1,39 @@
+import { STUDIOS_BY_ID } from './studios';
+
 /**
- * Single registry for all 20 PixelKit tools.
- * Tool pages, navbar menu, command palette, search, category tabs,
- * and "Send to another tool" menus are all generated from this file.
+ * Single registry for all WESTMERE TOOLS tools.
+ * Drives routes, studio cards, tool counts, mega-menu, command palette, search,
+ * SEO metadata, and "Send to another tool".
+ *
+ * Shared tools (such as JPG to PDF or Social Media Resizer) appear in multiple studios
+ * via `alsoIn`, while keeping ONE engine and ONE canonical URL (`/<studio>/<slug>`).
  */
 
-export const TOOL_CATEGORIES = [
-  { id: 'all', label: 'All Tools' },
+export const IMAGE_TOOL_FILTERS = [
+  { id: 'all', label: 'All' },
   { id: 'ai', label: 'AI Tools' },
   { id: 'optimize', label: 'Optimize & Edit' },
   { id: 'convert', label: 'Convert' },
   { id: 'create', label: 'Create & Batch' },
 ];
 
+// Kept exported for backward compatibility
+export const TOOL_CATEGORIES = IMAGE_TOOL_FILTERS;
+
 export const RASTER_ACCEPT = 'image/jpeg,image/png,image/webp,image/avif,.jpg,.jpeg,.png,.webp,.avif';
 export const PHOTO_ACCEPT = `${RASTER_ACCEPT},image/heic,image/heif,.heic,.heif`;
 
-export const TOOLS = [
-  // === P0 ===
+const IMAGE_TOOLS = [
   {
     id: 'ai-image-upscaler',
     slug: 'ai-image-upscaler',
+    studio: 'image-tools',
     name: 'AI Image Upscaler',
     shortDesc: 'Enlarge images 2× or 4× with ESRGAN neural upscaling using tiled WebGL processing.',
     category: 'ai',
+    template: 'file',
+    status: 'working',
+    popular: true,
     priority: 'P0',
     icon: 'Maximize2',
     engine: 'upscaler',
@@ -32,7 +43,7 @@ export const TOOLS = [
     accept: RASTER_ACCEPT,
     acceptLabel: 'JPG, PNG, WebP, AVIF',
     defaultOptions: { scale: 2, tileSize: 128, format: 'png' },
-    metaTitle: 'AI Image Upscaler (2× & 4×) — PixelKit',
+    metaTitle: 'AI Image Upscaler (2× & 4×) — WESTMERE TOOLS',
     metaDescription: 'Upscale photos and illustrations 2× or 4× in your browser using UpscalerJS ESRGAN models with tiled processing.',
     howTo: [
       'Upload a JPG, PNG, WebP, or AVIF image.',
@@ -55,9 +66,13 @@ export const TOOLS = [
   {
     id: 'image-compressor',
     slug: 'image-compressor',
+    studio: 'image-tools',
     name: 'Image Compressor',
     shortDesc: 'Shrink JPG, PNG, WebP, and AVIF file sizes with @jsquash codecs and optional target KB.',
     category: 'optimize',
+    template: 'file',
+    status: 'working',
+    popular: true,
     priority: 'P0',
     icon: 'Minimize2',
     engine: 'compress',
@@ -67,7 +82,7 @@ export const TOOLS = [
     accept: RASTER_ACCEPT,
     acceptLabel: 'JPG, PNG, WebP, AVIF (batch)',
     defaultOptions: { format: 'auto', quality: 78, targetKb: '' },
-    metaTitle: 'Image Compressor (JPG, PNG, WebP, AVIF) — PixelKit',
+    metaTitle: 'Image Compressor (JPG, PNG, WebP, AVIF) — WESTMERE TOOLS',
     metaDescription: 'Compress one or many images in your browser using @jsquash WebAssembly codecs with quality and target KB controls.',
     howTo: [
       'Drop one or more JPG, PNG, WebP, or AVIF files.',
@@ -78,7 +93,7 @@ export const TOOLS = [
     faq: [
       {
         q: 'How does Target Size (KB) work?',
-        a: 'For lossy formats (JPG, WebP, AVIF), PixelKit performs a binary search across quality levels to reach the closest size at or below your target.',
+        a: 'For lossy formats (JPG, WebP, AVIF), WESTMERE TOOLS performs a binary search across quality levels to reach the closest size at or below your target.',
       },
       {
         q: 'Does PNG support a quality slider?',
@@ -90,9 +105,13 @@ export const TOOLS = [
   {
     id: 'image-resizer',
     slug: 'image-resizer',
+    studio: 'image-tools',
     name: 'Image Resizer',
     shortDesc: 'Resize by exact pixels or percentage using high-quality Lanczos resampling via pica.',
     category: 'optimize',
+    template: 'file',
+    status: 'working',
+    popular: true,
     priority: 'P0',
     icon: 'Scaling',
     engine: 'resize',
@@ -112,7 +131,7 @@ export const TOOLS = [
       quality: 90,
       bgColor: '#FFFFFF',
     },
-    metaTitle: 'Image Resizer (High-Quality pica Resampling) — PixelKit',
+    metaTitle: 'Image Resizer (High-Quality pica Resampling) — WESTMERE TOOLS',
     metaDescription: 'Resize images by width, height, or percentage with fit, fill, or stretch modes using pica in your browser.',
     howTo: [
       'Upload your image to inspect its current pixel dimensions.',
@@ -131,9 +150,13 @@ export const TOOLS = [
   {
     id: 'image-converter',
     slug: 'image-converter',
+    studio: 'image-tools',
     name: 'Image Converter',
     shortDesc: 'Convert between JPG, PNG, WebP, and AVIF in any direction with transparency fill.',
     category: 'convert',
+    template: 'file',
+    status: 'working',
+    popular: true,
     priority: 'P0',
     icon: 'RefreshCw',
     engine: 'convert',
@@ -143,7 +166,7 @@ export const TOOLS = [
     accept: RASTER_ACCEPT,
     acceptLabel: 'JPG, PNG, WebP, AVIF (batch)',
     defaultOptions: { format: 'webp', quality: 88, bgColor: '#FFFFFF' },
-    metaTitle: 'Image Converter (JPG, PNG, WebP, AVIF) — PixelKit',
+    metaTitle: 'Image Converter (JPG, PNG, WebP, AVIF) — WESTMERE TOOLS',
     metaDescription: 'Batch convert images between JPG, PNG, WebP, and AVIF locally with @jsquash codecs and custom background fill.',
     howTo: [
       'Upload one or more JPG, PNG, WebP, or AVIF images.',
@@ -162,9 +185,13 @@ export const TOOLS = [
   {
     id: 'background-remover',
     slug: 'background-remover',
+    studio: 'image-tools',
     name: 'Background Remover',
     shortDesc: 'Remove image backgrounds on-device with erase and restore edge brushes.',
     category: 'ai',
+    template: 'file',
+    status: 'working',
+    popular: true,
     priority: 'P0',
     icon: 'Scissors',
     engine: 'bgRemove',
@@ -174,7 +201,7 @@ export const TOOLS = [
     accept: RASTER_ACCEPT,
     acceptLabel: 'JPG, PNG, WebP, AVIF',
     defaultOptions: { bgMode: 'transparent', bgColor: '#FFFFFF', model: 'isnet_fp16' },
-    metaTitle: 'AI Background Remover — PixelKit',
+    metaTitle: 'AI Background Remover — WESTMERE TOOLS',
     metaDescription: 'Remove backgrounds locally using @imgly/background-removal, refine edges with erase/restore brushes, or add a custom backdrop.',
     howTo: [
       'Upload a photo with a clear subject.',
@@ -192,14 +219,17 @@ export const TOOLS = [
         a: 'It uses @imgly/background-removal (AGPL-3.0). It is isolated in its own engine file so it can be replaced with an alternative or backend API.',
       },
     ],
-    limitation: 'Engine uses @imgly/background-removal (AGPL-3.0). Isolated in src/engines/bgRemove.js.',
+    limitation: 'Engine uses @imgly/background-removal (AGPL-3.0). Isolated in src/engines/image/bgRemove.js.',
   },
   {
     id: 'ai-image-enhancer',
     slug: 'ai-image-enhancer',
+    studio: 'image-tools',
     name: 'AI Image Enhancer',
     shortDesc: 'Auto levels, denoise, sharpen, exposure/colour controls, live preview, optional AI upscale.',
     category: 'ai',
+    template: 'file',
+    status: 'working',
     priority: 'P0',
     icon: 'Sparkles',
     engine: 'enhance',
@@ -219,7 +249,7 @@ export const TOOLS = [
       format: 'jpg',
       quality: 92,
     },
-    metaTitle: 'AI Image Enhancer — PixelKit',
+    metaTitle: 'AI Image Enhancer — WESTMERE TOOLS',
     metaDescription: 'Fix flat lighting, noise, and softness with live preview adjustments and an optional ESRGAN 2× upscale pass.',
     howTo: [
       'Upload a photo to see a live preview right away.',
@@ -238,9 +268,12 @@ export const TOOLS = [
   {
     id: 'image-cropper',
     slug: 'image-cropper',
+    studio: 'image-tools',
     name: 'Image Cropper',
     shortDesc: 'Crop freely or with preset ratios using touch-friendly drag handles and zoom.',
     category: 'optimize',
+    template: 'file',
+    status: 'working',
     priority: 'P0',
     icon: 'Crop',
     engine: 'crop',
@@ -250,7 +283,7 @@ export const TOOLS = [
     accept: RASTER_ACCEPT,
     acceptLabel: 'JPG, PNG, WebP, AVIF',
     defaultOptions: { ratio: 'free', format: 'auto', quality: 92 },
-    metaTitle: 'Image Cropper — PixelKit',
+    metaTitle: 'Image Cropper — WESTMERE TOOLS',
     metaDescription: 'Crop photos with free or preset aspect ratios (1:1, 4:3, 16:9, 9:16, 4:5), touch handles, and zoom in your browser.',
     howTo: [
       'Upload an image to open the interactive crop frame.',
@@ -261,7 +294,7 @@ export const TOOLS = [
     faq: [
       {
         q: 'Is quality lost when cropping?',
-        a: 'No pixels are resampled. PixelKit extracts the exact pixel region from the full-resolution image.',
+        a: 'No pixels are resampled. WESTMERE TOOLS extracts the exact pixel region from the full-resolution image.',
       },
     ],
     limitation: 'Respects EXIF orientation before cropping.',
@@ -269,9 +302,12 @@ export const TOOLS = [
   {
     id: 'image-rotator',
     slug: 'image-rotator',
+    studio: 'image-tools',
     name: 'Image Rotator',
     shortDesc: 'Rotate 90°/180°, straighten at any free angle, and flip horizontally or vertically.',
     category: 'optimize',
+    template: 'file',
+    status: 'working',
     priority: 'P0',
     icon: 'RotateCw',
     engine: 'rotate',
@@ -281,7 +317,7 @@ export const TOOLS = [
     accept: RASTER_ACCEPT,
     acceptLabel: 'JPG, PNG, WebP, AVIF',
     defaultOptions: { angle: 0, flipH: false, flipV: false, bgColor: '#FFFFFF', transparent: true, format: 'auto', quality: 92 },
-    metaTitle: 'Image Rotator & Flipper — PixelKit',
+    metaTitle: 'Image Rotator & Flipper — WESTMERE TOOLS',
     metaDescription: 'Rotate images by 90°, 180°, or any free angle, and flip horizontally or vertically with live preview.',
     howTo: [
       'Upload an image to open the live rotation preview.',
@@ -297,14 +333,16 @@ export const TOOLS = [
     ],
     limitation: 'Exact 90°/180°/270° turns keep lossless pixel geometry; free angles resample pixels.',
   },
-
-  // === P1 ===
   {
     id: 'heic-to-jpg',
     slug: 'heic-to-jpg',
+    studio: 'image-tools',
     name: 'HEIC to JPG',
     shortDesc: 'Convert Apple HEIC/HEIF photos to JPG in batches directly inside your browser.',
     category: 'convert',
+    template: 'file',
+    status: 'working',
+    popular: true,
     priority: 'P1',
     icon: 'FileImage',
     engine: 'heic',
@@ -314,7 +352,7 @@ export const TOOLS = [
     accept: 'image/heic,image/heif,.heic,.heif',
     acceptLabel: 'HEIC, HEIF (batch)',
     defaultOptions: { format: 'jpg', quality: 90 },
-    metaTitle: 'HEIC to JPG Converter — PixelKit',
+    metaTitle: 'HEIC to JPG Converter — WESTMERE TOOLS',
     metaDescription: 'Convert iPhone HEIC and HEIF photos to JPG or PNG in batches on your device with heic-to.',
     howTo: [
       'Select or drop one or more .heic / .heif photos.',
@@ -332,9 +370,12 @@ export const TOOLS = [
   {
     id: 'webp-to-png',
     slug: 'webp-to-png',
+    studio: 'image-tools',
     name: 'WebP to PNG',
     shortDesc: 'Batch convert WebP files to lossless PNG while preserving full alpha transparency.',
     category: 'convert',
+    template: 'file',
+    status: 'working',
     priority: 'P1',
     icon: 'FileOutput',
     engine: 'convert',
@@ -344,7 +385,7 @@ export const TOOLS = [
     accept: 'image/webp,.webp',
     acceptLabel: 'WebP (batch)',
     defaultOptions: { format: 'png', quality: 100, bgColor: '#FFFFFF' },
-    metaTitle: 'WebP to PNG Converter — PixelKit',
+    metaTitle: 'WebP to PNG Converter — WESTMERE TOOLS',
     metaDescription: 'Convert WebP images to lossless PNG in batches while keeping transparency intact.',
     howTo: [
       'Drop one or more WebP files.',
@@ -362,9 +403,12 @@ export const TOOLS = [
   {
     id: 'png-to-jpg',
     slug: 'png-to-jpg',
+    studio: 'image-tools',
     name: 'PNG to JPG',
     shortDesc: 'Batch convert PNG images to JPG with a custom background colour for transparent areas.',
     category: 'convert',
+    template: 'file',
+    status: 'working',
     priority: 'P1',
     icon: 'Image',
     engine: 'convert',
@@ -374,7 +418,7 @@ export const TOOLS = [
     accept: 'image/png,.png',
     acceptLabel: 'PNG (batch)',
     defaultOptions: { format: 'jpg', quality: 88, bgColor: '#FFFFFF' },
-    metaTitle: 'PNG to JPG Converter — PixelKit',
+    metaTitle: 'PNG to JPG Converter — WESTMERE TOOLS',
     metaDescription: 'Convert PNG files to JPG in batches on-device with quality control and a background colour picker.',
     howTo: [
       'Upload one or more PNG files.',
@@ -392,9 +436,14 @@ export const TOOLS = [
   {
     id: 'jpg-to-pdf',
     slug: 'jpg-to-pdf',
+    studio: 'image-tools',
+    alsoIn: ['pdf-tools'],
     name: 'JPG to PDF',
     shortDesc: 'Combine and reorder images into a PDF with A4, Letter, or fit-to-image pages.',
     category: 'convert',
+    template: 'file',
+    status: 'working',
+    popular: true,
     priority: 'P1',
     icon: 'FileText',
     engine: 'pdf',
@@ -404,11 +453,11 @@ export const TOOLS = [
     accept: RASTER_ACCEPT,
     acceptLabel: 'JPG, PNG, WebP (multiple)',
     defaultOptions: { pageSize: 'a4', orientation: 'auto', margin: 24 },
-    metaTitle: 'JPG to PDF Converter — PixelKit',
+    metaTitle: 'JPG to PDF Converter — WESTMERE TOOLS',
     metaDescription: 'Merge and reorder JPG, PNG, and WebP images into a downloadable PDF using pdf-lib in your browser.',
     howTo: [
       'Upload one or more images.',
-      'Drag or use the arrow buttons to set page order.',
+      'Use the arrow buttons to set page order.',
       'Select page size (A4, Letter, or Fit Image), orientation, and margins.',
       'Click Create PDF and download the document.',
     ],
@@ -423,9 +472,12 @@ export const TOOLS = [
   {
     id: 'svg-to-png',
     slug: 'svg-to-png',
+    studio: 'image-tools',
     name: 'SVG to PNG',
     shortDesc: 'Rasterize sanitized SVGs to crisp PNG at any scale or custom width with transparency.',
     category: 'convert',
+    template: 'file',
+    status: 'working',
     priority: 'P1',
     icon: 'Code2',
     engine: 'svgToPng',
@@ -435,7 +487,7 @@ export const TOOLS = [
     accept: 'image/svg+xml,.svg',
     acceptLabel: 'SVG',
     defaultOptions: { mode: 'scale', scale: 2, width: 1024, transparent: true, bgColor: '#FFFFFF' },
-    metaTitle: 'SVG to PNG Converter — PixelKit',
+    metaTitle: 'SVG to PNG Converter — WESTMERE TOOLS',
     metaDescription: 'Sanitize and rasterize SVG graphics to high-resolution PNG on-device with external references blocked.',
     howTo: [
       'Upload an SVG file. Scripts and external resource links are stripped automatically.',
@@ -446,7 +498,7 @@ export const TOOLS = [
     faq: [
       {
         q: 'Why were external images or fonts not rendered?',
-        a: 'For security and privacy, PixelKit sanitizes SVGs with DOMPurify and blocks external URLs, scripts, and foreign objects.',
+        a: 'For security and privacy, WESTMERE TOOLS sanitizes SVGs with DOMPurify and blocks external URLs, scripts, and foreign objects.',
       },
     ],
     limitation: 'External references, scripts, and web fonts inside SVGs are intentionally blocked for security.',
@@ -454,9 +506,12 @@ export const TOOLS = [
   {
     id: 'png-to-svg',
     slug: 'png-to-svg',
+    studio: 'image-tools',
     name: 'PNG to SVG',
     shortDesc: 'Trace logos, icons, and flat artwork into editable vector SVG using imagetracerjs.',
     category: 'convert',
+    template: 'file',
+    status: 'working',
     priority: 'P1',
     icon: 'PenTool',
     engine: 'pngToSvg',
@@ -466,7 +521,7 @@ export const TOOLS = [
     accept: RASTER_ACCEPT,
     acceptLabel: 'PNG, JPG, WebP',
     defaultOptions: { colors: 8, detail: 1, smoothing: 1 },
-    metaTitle: 'PNG to SVG Vector Tracer — PixelKit',
+    metaTitle: 'PNG to SVG Vector Tracer — WESTMERE TOOLS',
     metaDescription: 'Convert logos, icons, and flat illustrations to SVG vectors using imagetracerjs in your browser.',
     howTo: [
       'Upload a logo, icon, or flat-colour illustration.',
@@ -485,9 +540,12 @@ export const TOOLS = [
   {
     id: 'photo-restoration',
     slug: 'photo-restoration',
+    studio: 'image-tools',
     name: 'Photo Restoration',
     shortDesc: 'Repair scratches with a brush, reduce noise, correct fade/colour cast, optional upscale.',
     category: 'ai',
+    template: 'file',
+    status: 'working',
     priority: 'P1',
     icon: 'Wand2',
     engine: 'restore',
@@ -505,7 +563,7 @@ export const TOOLS = [
       brushSize: 20,
       format: 'png',
     },
-    metaTitle: 'Photo Restoration Tool — PixelKit',
+    metaTitle: 'Photo Restoration Tool — WESTMERE TOOLS',
     metaDescription: 'Paint over scratches and dust to inpaint them, reduce noise, and restore faded tones in your browser. Does not reconstruct faces or colourise.',
     howTo: [
       'Upload a scanned or faded photo.',
@@ -524,9 +582,12 @@ export const TOOLS = [
   {
     id: 'ai-object-remover',
     slug: 'ai-object-remover',
+    studio: 'image-tools',
     name: 'AI Object Remover',
     shortDesc: 'Brush over unwanted objects to remove them with the LaMa ONNX inpainting model.',
     category: 'ai',
+    template: 'file',
+    status: 'working',
     priority: 'P1',
     icon: 'Eraser',
     engine: 'inpaint',
@@ -536,7 +597,7 @@ export const TOOLS = [
     accept: RASTER_ACCEPT,
     acceptLabel: 'JPG, PNG, WebP, AVIF',
     defaultOptions: { brushSize: 32, engineMode: 'lama', format: 'png' },
-    metaTitle: 'AI Object Remover (LaMa ONNX) — PixelKit',
+    metaTitle: 'AI Object Remover (LaMa ONNX) — WESTMERE TOOLS',
     metaDescription: 'Paint a mask over unwanted objects and erase them locally using the LaMa ONNX model with onnxruntime-web.',
     howTo: [
       'Upload a photo and paint over the object you want to remove.',
@@ -551,7 +612,7 @@ export const TOOLS = [
       },
       {
         q: 'What if the model cannot download on my network?',
-        a: 'If your network blocks the CDN or your device is offline before caching, PixelKit clearly reports the failure and offers a fast local patch-inpaint fallback option.',
+        a: 'If your network blocks the CDN or your device is offline before caching, WESTMERE TOOLS clearly reports the failure and offers a fast local patch-inpaint fallback option.',
       },
     ],
     limitation: 'First run downloads the LaMa ONNX model (~200 MB) from Hugging Face CDN and caches it locally. Large objects over complex patterns may show soft seams.',
@@ -559,9 +620,13 @@ export const TOOLS = [
   {
     id: 'passport-photo-maker',
     slug: 'passport-photo-maker',
+    studio: 'image-tools',
     name: 'Passport Photo Maker',
     shortDesc: 'Country presets, face detection auto-align, backdrop colour, 4×6 & A4 300 DPI sheets.',
     category: 'create',
+    template: 'file',
+    status: 'working',
+    popular: true,
     priority: 'P1',
     icon: 'UserSquare2',
     engine: 'passport',
@@ -579,7 +644,7 @@ export const TOOLS = [
       offsetY: 0,
       cutGuides: true,
     },
-    metaTitle: 'Passport Photo Maker (300 DPI Print Sheets) — PixelKit',
+    metaTitle: 'Passport Photo Maker (300 DPI Print Sheets) — WESTMERE TOOLS',
     metaDescription: 'Create passport and ID photos with country presets, MediaPipe face detection, manual fine-tuning, and 4×6 or A4 print sheets at 300 DPI.',
     howTo: [
       'Upload a straight-on portrait photo taken in even lighting.',
@@ -598,9 +663,12 @@ export const TOOLS = [
   {
     id: 'bulk-image-resizer',
     slug: 'bulk-image-resizer',
+    studio: 'image-tools',
     name: 'Bulk Image Resizer',
     shortDesc: 'Resize dozens of images at once with one setting, per-file status, and ZIP export.',
     category: 'create',
+    template: 'file',
+    status: 'working',
     priority: 'P1',
     icon: 'Layers',
     engine: 'resize',
@@ -620,7 +688,7 @@ export const TOOLS = [
       quality: 86,
       bgColor: '#FFFFFF',
     },
-    metaTitle: 'Bulk Image Resizer — PixelKit',
+    metaTitle: 'Bulk Image Resizer — WESTMERE TOOLS',
     metaDescription: 'Resize up to 50 images in one batch using pica resampling with per-file progress, error tracking, and ZIP download.',
     howTo: [
       'Drop multiple images into the uploader.',
@@ -639,9 +707,13 @@ export const TOOLS = [
   {
     id: 'social-media-resizer',
     slug: 'social-media-resizer',
+    studio: 'image-tools',
+    alsoIn: ['creator-tools'],
     name: 'Social Media Resizer',
     shortDesc: 'Export Instagram, YouTube, LinkedIn, Facebook, and X sizes together (crop or pad).',
     category: 'create',
+    template: 'file',
+    status: 'working',
     priority: 'P1',
     icon: 'Share2',
     engine: 'social',
@@ -657,7 +729,7 @@ export const TOOLS = [
       format: 'jpg',
       quality: 90,
     },
-    metaTitle: 'Social Media Image Resizer — PixelKit',
+    metaTitle: 'Social Media Image Resizer — WESTMERE TOOLS',
     metaDescription: 'Resize and export images for Instagram, YouTube, LinkedIn, Facebook, and X at once with crop or pad modes.',
     howTo: [
       'Upload a single high-resolution source image.',
@@ -673,14 +745,15 @@ export const TOOLS = [
     ],
     limitation: 'Crop mode centres the subject automatically; use Image Cropper for custom framing.',
   },
-
-  // === P2 ===
   {
     id: 'watermark-remover',
     slug: 'watermark-remover',
+    studio: 'image-tools',
     name: 'Image Watermark Remover',
     shortDesc: 'Erase small, simple marks you own using the same brush-masked inpainting engine.',
     category: 'ai',
+    template: 'file',
+    status: 'working',
     priority: 'P2',
     icon: 'Stamp',
     engine: 'inpaint',
@@ -690,7 +763,7 @@ export const TOOLS = [
     accept: RASTER_ACCEPT,
     acceptLabel: 'JPG, PNG, WebP, AVIF',
     defaultOptions: { brushSize: 24, engineMode: 'lama', format: 'png', permissionConfirmed: false },
-    metaTitle: 'Image Watermark Remover — PixelKit',
+    metaTitle: 'Image Watermark Remover — WESTMERE TOOLS',
     metaDescription: 'Manually brush over small marks or timestamps on images you own or have permission to edit.',
     howTo: [
       'Confirm that you own the image or have explicit permission to edit it.',
@@ -708,30 +781,83 @@ export const TOOLS = [
   },
 ];
 
+export const TOOLS = IMAGE_TOOLS.map((tool) => ({
+  ...tool,
+  canonicalUrl: `/${tool.studio}/${tool.slug}`,
+}));
+
 export const TOOLS_BY_ID = Object.fromEntries(TOOLS.map((t) => [t.id, t]));
 export const TOOLS_BY_SLUG = Object.fromEntries(TOOLS.map((t) => [t.slug, t]));
+
+export function getCanonicalToolUrl(tool) {
+  if (!tool) return '/';
+  return tool.canonicalUrl || `/${tool.studio}/${tool.slug}`;
+}
+
+export function getToolsForStudio(studioId) {
+  return TOOLS.filter(
+    (t) => t.studio === studioId || (Array.isArray(t.alsoIn) && t.alsoIn.includes(studioId))
+  );
+}
+
+export function getToolCountForStudio(studioId) {
+  return getToolsForStudio(studioId).length;
+}
+
+export function getToolByStudioAndSlug(studioId, slug) {
+  const tool = TOOLS.find((t) => t.slug === slug);
+  if (!tool) return null;
+  if (tool.studio === studioId) {
+    return { tool, isCanonical: true };
+  }
+  if (Array.isArray(tool.alsoIn) && tool.alsoIn.includes(studioId)) {
+    return { tool, isCanonical: false };
+  }
+  return null;
+}
+
+export function getPopularTools() {
+  return TOOLS.filter((t) => t.popular);
+}
+
+export function getStudioForTool(tool) {
+  return STUDIOS_BY_ID[tool?.studio] || null;
+}
+
+export function getFiltersForStudio(studioId) {
+  if (studioId === 'image-tools') return IMAGE_TOOL_FILTERS;
+  const tools = getToolsForStudio(studioId);
+  const cats = [...new Set(tools.map((t) => t.category))];
+  if (cats.length <= 1) return [{ id: 'all', label: 'All' }];
+  return [
+    { id: 'all', label: 'All' },
+    ...cats.map((c) => ({ id: c, label: c[0].toUpperCase() + c.slice(1) })),
+  ];
+}
 
 export function getSuggestedToolsForFile(file) {
   const name = (file?.name || '').toLowerCase();
   const type = (file?.type || '').toLowerCase();
 
   if (type === 'image/heic' || type === 'image/heif' || name.endsWith('.heic') || name.endsWith('.heif')) {
-    return ['heic-to-jpg'].map((id) => TOOLS_BY_ID[id]);
+    return ['heic-to-jpg'].map((id) => TOOLS_BY_ID[id]).filter(Boolean);
   }
   if (type === 'image/svg+xml' || name.endsWith('.svg')) {
-    return ['svg-to-png'].map((id) => TOOLS_BY_ID[id]);
+    return ['svg-to-png'].map((id) => TOOLS_BY_ID[id]).filter(Boolean);
   }
   if (type === 'image/webp' || name.endsWith('.webp')) {
-    return ['webp-to-png', 'image-compressor', 'image-converter', 'image-resizer'].map((id) => TOOLS_BY_ID[id]);
+    return ['webp-to-png', 'image-compressor', 'image-converter', 'image-resizer']
+      .map((id) => TOOLS_BY_ID[id])
+      .filter(Boolean);
   }
   if (type === 'image/png' || name.endsWith('.png')) {
-    return ['image-compressor', 'png-to-jpg', 'background-remover', 'png-to-svg', 'ai-image-upscaler'].map(
-      (id) => TOOLS_BY_ID[id]
-    );
+    return ['image-compressor', 'png-to-jpg', 'background-remover', 'png-to-svg', 'ai-image-upscaler']
+      .map((id) => TOOLS_BY_ID[id])
+      .filter(Boolean);
   }
-  return ['image-compressor', 'background-remover', 'ai-image-upscaler', 'image-resizer', 'image-cropper', 'jpg-to-pdf'].map(
-    (id) => TOOLS_BY_ID[id]
-  );
+  return ['image-compressor', 'background-remover', 'ai-image-upscaler', 'image-resizer', 'image-cropper', 'jpg-to-pdf']
+    .map((id) => TOOLS_BY_ID[id])
+    .filter(Boolean);
 }
 
 export function getSendToTargets(currentToolId) {
@@ -749,5 +875,8 @@ export function getSendToTargets(currentToolId) {
     'passport-photo-maker',
     'ai-object-remover',
   ];
-  return priorityIds.filter((id) => id !== currentToolId).map((id) => TOOLS_BY_ID[id]);
+  return priorityIds
+    .filter((id) => id !== currentToolId)
+    .map((id) => TOOLS_BY_ID[id])
+    .filter(Boolean);
 }

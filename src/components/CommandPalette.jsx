@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { TOOLS } from '../config/tools';
+import { TOOLS, getCanonicalToolUrl } from '../config/tools';
+import { STUDIOS } from '../config/studios';
 import { useApp } from '../context/AppContext';
 import { ToolIcon } from './Icon';
 
@@ -21,36 +22,61 @@ export function CommandPalette() {
     }
   }, [searchOpen]);
 
-  const filtered = useMemo(() => {
+  const entries = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return TOOLS;
-    return TOOLS.filter(
+    const toolEntries = TOOLS.filter(
       (t) =>
+        !q ||
         t.name.toLowerCase().includes(q) ||
         t.shortDesc.toLowerCase().includes(q) ||
+        t.studio.toLowerCase().includes(q) ||
         t.category.toLowerCase().includes(q)
-    );
+    ).map((tool) => ({
+      kind: 'tool',
+      key: `tool-${tool.id}`,
+      url: getCanonicalToolUrl(tool),
+      name: tool.name,
+      sub: tool.shortDesc,
+      icon: tool.icon,
+      badge: 'Tool',
+      catClass: tool.category === 'ai' ? 'cat-ai' : tool.category === 'convert' ? 'cat-convert' : '',
+    }));
+
+    const studioEntries = STUDIOS.filter(
+      (s) => !q || s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q)
+    ).map((studio) => ({
+      kind: 'studio',
+      key: `studio-${studio.id}`,
+      url: studio.route,
+      name: studio.name,
+      sub: studio.description,
+      icon: studio.icon,
+      badge: 'Studio',
+      catClass: '',
+    }));
+
+    return q ? [...toolEntries, ...studioEntries] : [...studioEntries.slice(0, 4), ...toolEntries];
   }, [query]);
 
   useEffect(() => {
     setSelectedIndex(0);
   }, [query]);
 
-  const go = (tool) => {
+  const go = (entry) => {
     setSearchOpen(false);
-    navigate(`/tools/${tool.slug}`);
+    navigate(entry.url);
   };
 
   const onKeyDown = (e) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setSelectedIndex((i) => Math.min(filtered.length - 1, i + 1));
+      setSelectedIndex((i) => Math.min(entries.length - 1, i + 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setSelectedIndex((i) => Math.max(0, i - 1));
-    } else if (e.key === 'Enter' && filtered[selectedIndex]) {
+    } else if (e.key === 'Enter' && entries[selectedIndex]) {
       e.preventDefault();
-      go(filtered[selectedIndex]);
+      go(entries[selectedIndex]);
     }
   };
 
@@ -71,7 +97,7 @@ export function CommandPalette() {
             className="modal-card"
             role="dialog"
             aria-modal="true"
-            aria-label="Search tools"
+            aria-label="Search tools and studios"
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
@@ -83,7 +109,7 @@ export function CommandPalette() {
                 ref={inputRef}
                 type="text"
                 className="cmd-input"
-                placeholder="Jump to a tool… (e.g. compress, HEIC, passport)"
+                placeholder="Search tools or studios… (e.g. compress, HEIC, PDF)"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={onKeyDown}
@@ -99,28 +125,29 @@ export function CommandPalette() {
               </button>
             </div>
             <div className="cmd-list" role="listbox">
-              {filtered.length === 0 ? (
+              {entries.length === 0 ? (
                 <div style={{ padding: 24, textAlign: 'center', color: 'var(--text-muted)', fontSize: 14 }}>
-                  No tools match “{query}”.
+                  No tools or studios match “{query}”.
                 </div>
               ) : (
-                filtered.map((tool, idx) => (
+                entries.map((entry, idx) => (
                   <button
-                    key={tool.id}
+                    key={entry.key}
                     type="button"
                     role="option"
                     aria-selected={idx === selectedIndex}
                     className={`cmd-item ${idx === selectedIndex ? 'selected' : ''}`}
                     onMouseEnter={() => setSelectedIndex(idx)}
-                    onClick={() => go(tool)}
+                    onClick={() => go(entry)}
                   >
-                    <div className={`tool-icon ${tool.category === 'ai' ? 'cat-ai' : tool.category === 'convert' ? 'cat-convert' : ''}`} style={{ width: 36, height: 36 }}>
-                      <ToolIcon name={tool.icon} size={18} />
+                    <div className={`tool-icon ${entry.catClass}`} style={{ width: 36, height: 36 }}>
+                      <ToolIcon name={entry.icon} size={18} />
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div className="cmd-item-title">{tool.name}</div>
-                      <div className="cmd-item-sub">{tool.shortDesc}</div>
+                      <div className="cmd-item-title">{entry.name}</div>
+                      <div className="cmd-item-sub">{entry.sub}</div>
                     </div>
+                    <span className="badge">{entry.badge}</span>
                   </button>
                 ))
               )}

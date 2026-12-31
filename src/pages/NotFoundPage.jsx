@@ -8,14 +8,14 @@ export function NotFoundPage() {
   return (
     <section className="section">
       <div className="container-narrow" style={{ textAlign: 'center', padding: '48px 0' }}>
-        <span className="badge badge-primary" style={{ marginBottom: 14 }}>404</span>
+        <span className="badge badge-accent" style={{ marginBottom: 14 }}>404</span>
         <h1 style={{ marginBottom: 12 }}>Page not found</h1>
         <p style={{ maxWidth: 440, margin: '0 auto 24px' }}>
-          The page or tool you requested does not exist. Head back home or browse all 20 tools.
+          The page or tool you requested does not exist. Head back home or open Image Studio.
         </p>
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
           <Link to="/" className="btn btn-primary">Go home</Link>
-          <Link to="/tools" className="btn btn-secondary">All tools</Link>
+          <Link to="/image-tools" className="btn btn-secondary">Image Studio</Link>
         </div>
       </div>
     </section>

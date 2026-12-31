@@ -20,6 +20,12 @@ import {
   Share2,
   Stamp,
   Wrench,
+  Type,
+  Search,
+  Briefcase,
+  Clapperboard,
+  Calculator,
+  FileCode2,
 } from 'lucide-react';
 
 const ICON_MAP = {
@@ -43,6 +49,12 @@ const ICON_MAP = {
   Layers,
   Share2,
   Stamp,
+  Type,
+  Search,
+  Briefcase,
+  Clapperboard,
+  Calculator,
+  FileCode2,
 };
 
 export function ToolIcon({ name, size = 20, strokeWidth = 2, className = '' }) {

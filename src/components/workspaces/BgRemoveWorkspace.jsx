@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { Scissors, Eraser, Paintbrush, Undo2, Download, RotateCcw, Image as ImageIcon } from 'lucide-react';
-import { removeBackgroundCutout } from '../../engines/bgRemove';
+import { removeBackgroundCutout } from '../../engines/image/bgRemove';
 import { decodeImage, canvasToBlob, releaseCanvas } from '../../utils/image';
 import { buildOutputName, downloadBlob, isAbortError, formatBytes } from '../../utils/format';
 

@@ -42,4 +42,9 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    environment: 'jsdom',
+    include: ['tests/unit/**/*.test.{js,jsx}'],
+    globals: true,
+  },
 });

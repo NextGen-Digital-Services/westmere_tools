@@ -3,7 +3,8 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { ChevronDown, Search, Sun, Moon, Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SITE_CONFIG } from '../config/site';
-import { TOOLS, TOOL_CATEGORIES } from '../config/tools';
+import { STUDIOS } from '../config/studios';
+import { getToolCountForStudio } from '../config/tools';
 import { useApp } from '../context/AppContext';
 import { ToolIcon } from './Icon';
 
@@ -29,22 +30,14 @@ export function Navbar() {
     return () => document.removeEventListener('mousedown', onClickOutside);
   }, []);
 
-  const groups = TOOL_CATEGORIES.filter((c) => c.id !== 'all').map((cat) => ({
-    ...cat,
-    items: TOOLS.filter((t) => t.category === cat.id),
-  }));
-
   return (
     <header className="navbar" ref={megaRef}>
       <div className="navbar-inner">
         <Link to="/" className="brand" aria-label={`${SITE_CONFIG.name} home`}>
-          <span className="brand-mark" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <span />
+          <span className="brand-mark-wt" aria-hidden="true">W</span>
+          <span className="brand-wordmark">
+            WESTMERE <span className="brand-gold">TOOLS</span>
           </span>
-          <span>{SITE_CONFIG.name}</span>
         </Link>
 
         <nav className="nav-links" aria-label="Main navigation">
@@ -55,11 +48,11 @@ export function Navbar() {
               aria-expanded={megaOpen}
               onClick={() => setMegaOpen((o) => !o)}
             >
-              Tools <ChevronDown size={15} aria-hidden="true" />
+              Studios <ChevronDown size={15} aria-hidden="true" />
             </button>
           </div>
-          <NavLink to="/tools" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            All Tools
+          <NavLink to="/image-tools" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
+            Image Studio
           </NavLink>
           <NavLink to="/about" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
             About
@@ -113,22 +106,29 @@ export function Navbar() {
             transition={{ duration: 0.14 }}
           >
             <div className="mega-grid">
-              {groups.map((group) => (
-                <div key={group.id} className="mega-col">
-                  <h4>{group.label}</h4>
-                  {group.items.map((tool) => (
-                    <Link
-                      key={tool.id}
-                      to={`/tools/${tool.slug}`}
-                      className="mega-item"
-                      onClick={() => setMegaOpen(false)}
-                    >
-                      <ToolIcon name={tool.icon} size={16} />
-                      <span>{tool.name}</span>
-                    </Link>
-                  ))}
-                </div>
-              ))}
+              {STUDIOS.map((studio) => {
+                const count = getToolCountForStudio(studio.id);
+                return (
+                  <Link
+                    key={studio.id}
+                    to={studio.route}
+                    className="mega-studio-card"
+                    onClick={() => setMegaOpen(false)}
+                  >
+                    <div className="tool-icon" style={{ width: 38, height: 38 }}>
+                      <ToolIcon name={studio.icon} size={18} />
+                    </div>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontWeight: 700, fontSize: 14, color: 'var(--text)' }}>
+                        {studio.name}
+                      </div>
+                      <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                        {count > 0 ? `${count} tool${count === 1 ? '' : 's'}` : `Phase ${studio.phase}`}
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           </motion.div>
         )}
@@ -144,30 +144,30 @@ export function Navbar() {
             transition={{ duration: 0.14 }}
           >
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <Link to="/tools" className="btn btn-secondary btn-sm">All Tools</Link>
               <Link to="/about" className="btn btn-secondary btn-sm">About</Link>
               <Link to="/privacy" className="btn btn-secondary btn-sm">Privacy</Link>
+              <Link to="/terms" className="btn btn-secondary btn-sm">Terms</Link>
               <Link to="/contact" className="btn btn-secondary btn-sm">Contact</Link>
             </div>
-            {groups.map((group) => (
-              <div key={group.id}>
-                <h4 style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 8 }}>
-                  {group.label}
-                </h4>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 4 }}>
-                  {group.items.map((tool) => (
-                    <Link
-                      key={tool.id}
-                      to={`/tools/${tool.slug}`}
-                      className="send-to-item"
-                    >
-                      <ToolIcon name={tool.icon} size={18} />
-                      <span>{tool.name}</span>
+            <div>
+              <h4 style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--text-muted)', marginBottom: 8 }}>
+                Studios
+              </h4>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 6 }}>
+                {STUDIOS.map((studio) => {
+                  const count = getToolCountForStudio(studio.id);
+                  return (
+                    <Link key={studio.id} to={studio.route} className="send-to-item" style={{ justifyContent: 'space-between' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                        <ToolIcon name={studio.icon} size={18} />
+                        {studio.name}
+                      </span>
+                      <span className="badge">{count > 0 ? count : `P${studio.phase}`}</span>
                     </Link>
-                  ))}
-                </div>
+                  );
+                })}
               </div>
-            ))}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

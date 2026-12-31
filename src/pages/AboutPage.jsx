@@ -5,7 +5,7 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 export function AboutPage() {
   useDocumentMeta(
     `About — ${SITE_CONFIG.name}`,
-    `${SITE_CONFIG.name} runs 20 image editing, conversion, and AI tools directly in your browser without uploading files.`
+    `${SITE_CONFIG.name} organizes Image, PDF, AI, Developer, Text, SEO, Business, and Creator tools into one privacy-first browser workspace.`
   );
 
   return (
@@ -13,38 +13,30 @@ export function AboutPage() {
       <div className="container-narrow prose">
         <h1>About {SITE_CONFIG.name}</h1>
         <p>
-          {SITE_CONFIG.name} is a collection of 20 image tools built to run directly inside your
-          web browser. There is no user account, no payment wall, and no remote server receiving
-          your photos.
-        </p>
-
-        <h2>Why on-device processing?</h2>
-        <p>
-          Modern browsers support Web Workers, WebAssembly, Canvas, WebGL, and client-side neural
-          networks. Running tools on your own hardware means private scans, personal photos,
-          client designs, and passport portraits never leave your computer or phone.
+          <strong>{SITE_CONFIG.tagline}</strong> {SITE_CONFIG.name} is a frontend-only platform
+          organized into eight focused studios: Image, PDF, AI, Developer, Text, SEO, Business, and
+          Creator. There is no user account, no payment wall, and no backend database.
         </p>
 
         <h2>Architecture</h2>
         <p>
-          Every tool is driven by a single registry in the frontend and routed through one
-          processing service layer. Heavy encoding, pixel filters, and diffusion inpainting run
-          inside Web Workers so the interface remains responsive. Heavy AI models download only
-          when you open the corresponding tool and are cached in your browser after the first run.
+          One tool registry drives routes, navigation, search, studio counts, and SEO metadata.
+          Processing engines live under <code>src/engines/&lt;category&gt;/</code> and are accessed
+          exclusively through <code>src/services/processor.js</code> so individual tools can move
+          to a backend later without rewriting the UI. Every heavy engine lazy-loads only when you
+          open a tool, and every tool is wrapped in an error boundary.
         </p>
 
-        <h2>Open-source licences &amp; honest limits</h2>
+        <h2>Honest scope &amp; licences</h2>
         <p>
-          Where a browser-side feature has real constraints—such as canvas size limits during 4×
-          upscaling, LaMa ONNX initial download size, vector tracing suitability, or passport
-          verification—we state them directly inside the tool interface. Noticeably, Background
-          Remover uses <code>@imgly/background-removal</code> (AGPL-3.0) and HEIC decoding uses{' '}
-          <code>heic-to</code> (LGPL-3.0). Both are isolated in dedicated engine modules so they
-          can be replaced independently.
+          Tools that run locally say so. Tools that need your own API key (such as Gemini or
+          OpenAI) or a server backend are labelled honestly and never simulate results. Open-source
+          licences—including copyleft components such as <code>@imgly/background-removal</code>{' '}
+          (AGPL-3.0) and <code>heic-to</code> (LGPL-3.0)—are documented in <code>LICENSES.md</code>.
         </p>
 
         <div style={{ marginTop: 12 }}>
-          <Link to="/tools" className="btn btn-primary">Explore all 20 tools</Link>
+          <Link to="/image-tools" className="btn btn-primary">Open Image Studio</Link>
         </div>
       </div>
     </section>

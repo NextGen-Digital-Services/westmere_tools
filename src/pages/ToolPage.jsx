@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 import {
-  ShieldCheck,
   AlertCircle,
   Play,
   XCircle,
@@ -9,9 +8,8 @@ import {
   Plus,
   CheckCircle2,
   Loader2,
-  ChevronRight,
 } from 'lucide-react';
-import { TOOLS_BY_SLUG } from '../config/tools';
+import { getToolByStudioAndSlug, getCanonicalToolUrl, TOOLS_BY_SLUG } from '../config/tools';
 import { SITE_CONFIG } from '../config/site';
 import { useApp } from '../context/AppContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
@@ -21,7 +19,7 @@ import { formatBytes, isAbortError } from '../utils/format';
 import { ToolIcon } from '../components/Icon';
 import { UploadDropzone } from '../components/UploadDropzone';
 import { ResultPanel } from '../components/ResultPanel';
-import { FaqAccordion } from '../components/FaqAccordion';
+import { ToolShell } from '../templates/ToolShell';
 import { StandardControls } from '../components/workspaces/StandardControls';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -34,20 +32,39 @@ const PdfWorkspace = lazy(() => import('../components/workspaces/PdfWorkspace').
 const PassportWorkspace = lazy(() => import('../components/workspaces/PassportWorkspace').then((m) => ({ default: m.PassportWorkspace })));
 const SocialWorkspace = lazy(() => import('../components/workspaces/SocialWorkspace').then((m) => ({ default: m.SocialWorkspace })));
 
-export function ToolPage() {
+export function LegacyToolRedirect() {
   const { slug } = useParams();
   const tool = TOOLS_BY_SLUG[slug];
+  if (tool) {
+    return <Navigate to={getCanonicalToolUrl(tool)} replace />;
+  }
+  return <Navigate to="/image-tools" replace />;
+}
+
+export function ToolPage({ studioId }) {
+  const { slug } = useParams();
+  const match = getToolByStudioAndSlug(studioId, slug);
+  const tool = match?.tool || null;
 
   useDocumentMeta(
     tool ? tool.metaTitle : `Not Found — ${SITE_CONFIG.name}`,
     tool ? tool.metaDescription : ''
   );
 
-  if (!tool) return <NotFoundPage />;
-  return <ToolWorkspace key={tool.id} tool={tool} />;
+  if (!match) return <NotFoundPage />;
+  // Enforce one canonical URL for shared tools
+  if (!match.isCanonical) {
+    return <Navigate to={getCanonicalToolUrl(tool)} replace />;
+  }
+
+  return (
+    <ToolShell tool={tool} activeStudioId={studioId}>
+      <FileToolWorkspace key={tool.id} tool={tool} />
+    </ToolShell>
+  );
 }
 
-function ToolWorkspace({ tool }) {
+function FileToolWorkspace({ tool }) {
   const { consumeHandoffFiles } = useApp();
   const [files, setFiles] = useState([]);
   const [fileUrls, setFileUrls] = useState([]);
@@ -62,7 +79,6 @@ function ToolWorkspace({ tool }) {
   const abortRef = useRef(null);
   const urlsRef = useRef([]);
 
-  // Clean up object URLs on unmount
   useEffect(() => {
     return () => {
       abortRef.current?.abort();
@@ -113,7 +129,6 @@ function ToolWorkspace({ tool }) {
     setMetas(nextMetas);
     setStatus('ready');
 
-    // Pre-fill resize width/height for single image resizer
     if (tool.id === 'image-resizer' && nextMetas[0]?.width && !append) {
       setOptions((prev) => ({
         ...prev,
@@ -123,7 +138,6 @@ function ToolWorkspace({ tool }) {
     }
   }, [files, fileUrls, metas, tool.id]);
 
-  // Accept handoff files sent from Home or "Send to another tool"
   useEffect(() => {
     const incoming = consumeHandoffFiles();
     if (incoming.length > 0) {
@@ -225,8 +239,6 @@ function ToolWorkspace({ tool }) {
   const primaryUrl = fileUrls[0] || null;
   const primaryMeta = metas[0] || null;
   const isBusy = status === 'processing';
-  const catClass =
-    tool.category === 'ai' ? 'cat-ai' : tool.category === 'convert' ? 'cat-convert' : '';
 
   const renderProgress = () => (
     <div className="progress-box" role="status" aria-live="polite">
@@ -397,7 +409,6 @@ function ToolWorkspace({ tool }) {
       );
     }
 
-    // Standard / Batch workspace
     return (
       <div className="workspace-grid">
         <div className="stage-card">
@@ -491,7 +502,7 @@ function ToolWorkspace({ tool }) {
             onClick={() => handleProcess(options)}
           >
             <Play size={17} />
-            {files.length > 1 ? `Process ${files.length} files` : `Process Image`}
+            {files.length > 1 ? `Process ${files.length} files` : 'Process Image'}
           </button>
         </aside>
       </div>
@@ -500,117 +511,61 @@ function ToolWorkspace({ tool }) {
 
   return (
     <>
-      <section className="tool-page-head">
-        <div className="tool-page-head-inner">
-          <nav className="breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
-            <ChevronRight size={14} aria-hidden="true" />
-            <Link to="/tools">Tools</Link>
-            <ChevronRight size={14} aria-hidden="true" />
-            <span style={{ color: 'var(--text)' }}>{tool.name}</span>
-          </nav>
-
-          <div className="tool-head-row">
-            <div className="tool-head-title">
-              <div className={`tool-icon ${catClass}`} style={{ width: 48, height: 48 }}>
-                <ToolIcon name={tool.icon} size={24} />
-              </div>
-              <div>
-                <h1>{tool.name}</h1>
-                <p style={{ fontSize: 14, marginTop: 2 }}>{tool.shortDesc}</p>
-              </div>
-            </div>
-            <span className="privacy-pill">
-              <ShieldCheck size={14} aria-hidden="true" />
-              Processed on your device
-            </span>
+      {errorMsg && status === 'error' && (
+        <div className="alert alert-danger" role="alert" style={{ marginBottom: 16 }}>
+          <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+          <div style={{ flex: 1 }}>
+            <strong>Something went wrong: </strong>
+            {errorMsg}
           </div>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={files.length ? () => setStatus('ready') : handleReset}
+          >
+            {files.length ? 'Back to editor' : 'Try another file'}
+          </button>
         </div>
-      </section>
+      )}
 
-      <section className="workspace-section">
-        <div className="workspace-inner">
-          {errorMsg && status === 'error' && (
-            <div className="alert alert-danger" role="alert" style={{ marginBottom: 16 }}>
-              <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
-              <div style={{ flex: 1 }}>
-                <strong>Something went wrong: </strong>
-                {errorMsg}
-              </div>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={files.length ? () => setStatus('ready') : handleReset}
-              >
-                {files.length ? 'Back to editor' : 'Try another file'}
-              </button>
-            </div>
-          )}
-
-          {status === 'empty' && (
-            <div style={{ maxWidth: 760, margin: '0 auto' }}>
-              <UploadDropzone
-                accept={tool.accept}
-                acceptLabel={tool.acceptLabel}
-                multiple={tool.multiple}
-                title={`Drop ${tool.multiple ? 'images' : 'an image'} for ${tool.name}`}
-                onFiles={(incoming) => loadIncomingFiles(incoming)}
-              />
-              {tool.limitation && (
-                <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 12, textAlign: 'center' }}>
-                  Note: {tool.limitation}
-                </p>
-              )}
-            </div>
-          )}
-
-          {(status === 'ready' || status === 'processing' || (status === 'error' && files.length > 0)) && (
-            <Suspense
-              fallback={
-                <div className="stage-card" style={{ padding: 40, textAlign: 'center' }}>
-                  <Loader2 size={24} className="spin" style={{ margin: '0 auto 10px' }} />
-                  <p>Loading workspace…</p>
-                </div>
-              }
-            >
-              {renderActiveWorkspace()}
-            </Suspense>
-          )}
-
-          {status === 'success' && (
-            <ResultPanel
-              tool={tool}
-              results={results}
-              beforeUrl={primaryUrl}
-              onReset={handleReset}
-            />
+      {status === 'empty' && (
+        <div style={{ maxWidth: 760, margin: '0 auto' }}>
+          <UploadDropzone
+            accept={tool.accept}
+            acceptLabel={tool.acceptLabel}
+            multiple={tool.multiple}
+            title={`Drop ${tool.multiple ? 'images' : 'an image'} for ${tool.name}`}
+            onFiles={(incoming) => loadIncomingFiles(incoming)}
+          />
+          {tool.limitation && (
+            <p style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 12, textAlign: 'center' }}>
+              Note: {tool.limitation}
+            </p>
           )}
         </div>
-      </section>
+      )}
 
-      {/* How-to & FAQ */}
-      <section className="section section-subtle">
-        <div className="container" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 32 }}>
-          <div>
-            <h2 style={{ fontSize: '1.35rem', marginBottom: 14 }}>How to use {tool.name}</h2>
-            <ol style={{ margin: 0, paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 10, color: 'var(--text-secondary)', fontSize: 14.5 }}>
-              {tool.howTo.map((step, i) => (
-                <li key={i}>{step}</li>
-              ))}
-            </ol>
-            {tool.limitation && (
-              <div className="alert alert-info" style={{ marginTop: 16, fontSize: 13 }}>
-                <span><strong>Limits &amp; notes:</strong> {tool.limitation}</span>
-              </div>
-            )}
-          </div>
+      {(status === 'ready' || status === 'processing' || (status === 'error' && files.length > 0)) && (
+        <Suspense
+          fallback={
+            <div className="stage-card" style={{ padding: 40, textAlign: 'center' }}>
+              <Loader2 size={24} className="spin" style={{ margin: '0 auto 10px' }} />
+              <p>Loading workspace…</p>
+            </div>
+          }
+        >
+          {renderActiveWorkspace()}
+        </Suspense>
+      )}
 
-          <div>
-            <h2 style={{ fontSize: '1.35rem', marginBottom: 14 }}>FAQ</h2>
-            <FaqAccordion items={tool.faq} />
-          </div>
-        </div>
-      </section>
+      {status === 'success' && (
+        <ResultPanel
+          tool={tool}
+          results={results}
+          beforeUrl={primaryUrl}
+          onReset={handleReset}
+        />
+      )}
     </>
   );
 }

@@ -1,12 +1,15 @@
 {
-  "name": "pixelkit",
+  "name": "westmere-tools",
   "private": true,
   "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",
@@ -33,7 +36,10 @@
     "upscaler": "^1.0.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@vitejs/plugin-react": "^4.3.4",
-    "vite": "^6.2.0"
+    "jsdom": "^31.3.0",
+    "vite": "^6.2.0",
+    "vitest": "^5.1.2"
   }
 }

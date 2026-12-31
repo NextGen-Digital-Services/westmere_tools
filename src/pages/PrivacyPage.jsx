@@ -4,7 +4,7 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 export function PrivacyPage() {
   useDocumentMeta(
     `Privacy Policy — ${SITE_CONFIG.name}`,
-    `How ${SITE_CONFIG.name} protects your privacy by processing all images locally on your device.`
+    `How ${SITE_CONFIG.name} handles local browser processing, localStorage, and external services.`
   );
 
   return (
@@ -12,39 +12,39 @@ export function PrivacyPage() {
       <div className="container-narrow prose">
         <h1>Privacy Policy</h1>
         <p>
-          <strong>Short version:</strong> {SITE_CONFIG.name} does not upload, store, inspect, or
-          transmit your images to any server. All image processing happens locally inside your
-          browser.
+          {SITE_CONFIG.name} has no backend server and does not collect, store, or inspect your
+          files. Because different studios have different capabilities, privacy behaviour is stated
+          clearly on each studio and tool page:
         </p>
 
-        <h2>What happens to your files</h2>
+        <h2>On-device file &amp; text tools</h2>
         <ul>
-          <li>Files you drop, select, or paste are read into browser memory only.</li>
-          <li>Processing runs inside your browser tab and local Web Workers.</li>
+          <li>Files you drop, select, or paste stay inside browser memory and local Web Workers.</li>
           <li>Temporary preview URLs (<code>blob:</code>) are revoked when you reset or leave a tool.</li>
-          <li>Downloaded results are generated directly in your browser.</li>
+          <li>Outputs are generated and downloaded directly in your browser.</li>
         </ul>
 
         <h2>Model downloads &amp; caching</h2>
         <p>
-          Some tools (Background Remover, AI Image Upscaler, AI Object Remover, and Passport Photo
-          Maker auto-alignment) fetch public machine-learning model weights from CDNs such as
-          Hugging Face or jsDelivr the first time you run them. Those requests fetch only the
-          static model files—your images are never included in any request. Weights are cached in
-          your browser (IndexedDB or Cache API) so subsequent runs can work offline.
+          On-device AI tools (Background Remover, Upscaler, Object Remover, and Passport Photo
+          Maker face detection) fetch static model weights from public CDNs such as Hugging Face or
+          jsDelivr the first time you run them. Your images are never included in those requests.
+          Weights are cached locally for faster repeat runs.
+        </p>
+
+        <h2>External services (future studios)</h2>
+        <p>
+          When AI provider tools (using your own Gemini or OpenAI API key), DNS-over-HTTPS, IP
+          lookup, or live currency-rate tools are enabled, those requests go directly from your
+          browser to the named service. API keys entered by the user are stored only in browser
+          storage and never bundled into the site.
         </p>
 
         <h2>Local storage</h2>
         <p>
-          The only preference saved in <code>localStorage</code> is your light or dark theme choice
-          (<code>pixelkit-theme</code>). No advertising cookies or user tracking profiles are used.
-        </p>
-
-        <h2>External references in SVGs</h2>
-        <p>
-          When you convert an SVG to PNG, {SITE_CONFIG.name} sanitizes the SVG markup using
-          DOMPurify and strips scripts and external URL references to protect your privacy and
-          security.
+          {SITE_CONFIG.name} stores only your theme choice (<code>westmere-theme</code>), recent
+          tools (<code>westmere-recent-tools</code>), and saved favourites (
+          <code>westmere-favorite-tools</code>) in browser <code>localStorage</code>.
         </p>
       </div>
     </section>

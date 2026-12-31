@@ -6,238 +6,275 @@ import {
   Cpu,
   HardDrive,
   ArrowRight,
-  Lock,
-  WifiOff,
-  FileCode2,
+  Star,
+  Clock,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { SITE_CONFIG } from '../config/site';
-import { TOOLS, TOOL_CATEGORIES, getSuggestedToolsForFile } from '../config/tools';
+import { STUDIOS } from '../config/studios';
+import {
+  TOOLS,
+  TOOLS_BY_ID,
+  getToolCountForStudio,
+  getPopularTools,
+  getCanonicalToolUrl,
+} from '../config/tools';
 import { useApp } from '../context/AppContext';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import { UploadDropzone } from '../components/UploadDropzone';
 import { ToolCard } from '../components/ToolCard';
 import { FaqAccordion } from '../components/FaqAccordion';
 import { ToolIcon } from '../components/Icon';
-import { formatBytes } from '../utils/format';
 
 const HOME_FAQ = [
   {
-    q: 'Are my images uploaded to a server?',
-    a: 'No. Every tool runs directly in your browser using Web Workers, WebAssembly codecs, Canvas, and client-side AI models. Your files stay on your device.',
+    q: 'Are my files uploaded to a server?',
+    a: 'File tools in Image Studio process directly inside your browser using Web Workers, WebAssembly codecs, Canvas, and client-side models. Future AI provider and lookup tools will clearly name the external service before sending any data.',
   },
   {
     q: 'Do I need an account or subscription?',
-    a: 'No. There is no sign-up, no login, no credit system, and no watermarks added to your downloads.',
+    a: 'No. There is no sign-up, login, or backend database. Preferences such as theme, recent tools, and favourites are stored only in your browser localStorage.',
   },
   {
-    q: 'Why do AI tools download a model the first time?',
-    a: 'Because inference runs locally instead of on a cloud GPU, the model weights download once into your browser cache (IndexedDB / Cache API) and are reused on later visits.',
+    q: 'How are the eight studios rolled out?',
+    a: 'Image Studio (20 working tools) is live now. Developer, Text, Business, PDF, SEO, AI, and Creator studios are built in structured phases using the same registry and shared templates.',
   },
   {
-    q: 'Which image formats are supported?',
-    a: 'JPG, PNG, WebP, AVIF, HEIC/HEIF (via WebAssembly decoder), and SVG (sanitized before rendering).',
-  },
-  {
-    q: 'Why do large photos sometimes hit a limit?',
-    a: 'Browsers cap maximum canvas pixel dimensions to protect device memory. When an output would exceed your browser limit, PixelKit stops cleanly and explains how to proceed.',
+    q: 'Where did the old /tools/* image URLs go?',
+    a: 'All image tools now live inside Image Studio at /image-tools/<tool-slug>. Old /tools and /tools/<slug> links automatically redirect so bookmarks keep working.',
   },
 ];
 
 export function HomePage() {
   useDocumentMeta(
-    `${SITE_CONFIG.name} — Free On-Device Image Tools`,
+    `${SITE_CONFIG.name} — ${SITE_CONFIG.tagline}`,
     SITE_CONFIG.description
   );
 
   const navigate = useNavigate();
-  const { setHandoffFiles } = useApp();
-  const [category, setCategory] = useState('all');
+  const { setSearchOpen, recentToolIds, favoriteToolIds } = useApp();
   const [query, setQuery] = useState('');
-  const [quickFile, setQuickFile] = useState(null);
 
-  const filteredTools = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return TOOLS.filter((t) => {
-      const catOk = category === 'all' || t.category === category;
-      if (!catOk) return false;
-      if (!q) return true;
-      return (
-        t.name.toLowerCase().includes(q) ||
-        t.shortDesc.toLowerCase().includes(q) ||
-        t.category.toLowerCase().includes(q)
-      );
-    });
-  }, [category, query]);
+  const popularTools = useMemo(() => getPopularTools(), []);
+  const totalLiveTools = TOOLS.length;
 
-  const suggested = useMemo(
-    () => (quickFile ? getSuggestedToolsForFile(quickFile) : []),
-    [quickFile]
+  const favoriteTools = useMemo(
+    () => favoriteToolIds.map((id) => TOOLS_BY_ID[id]).filter(Boolean),
+    [favoriteToolIds]
   );
 
-  const launchToolWithFile = (tool) => {
-    if (quickFile) {
-      setHandoffFiles([quickFile]);
+  const recentTools = useMemo(
+    () => recentToolIds.map((id) => TOOLS_BY_ID[id]).filter(Boolean).slice(0, 6),
+    [recentToolIds]
+  );
+
+  const searchResults = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return TOOLS.filter(
+      (t) =>
+        t.name.toLowerCase().includes(q) ||
+        t.shortDesc.toLowerCase().includes(q) ||
+        t.studio.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q)
+    );
+  }, [query]);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (searchResults.length > 0) {
+      navigate(getCanonicalToolUrl(searchResults[0]));
+    } else {
+      setSearchOpen(true);
     }
-    navigate(`/tools/${tool.slug}`);
   };
 
   return (
     <>
       {/* Hero */}
       <section className="hero">
-        <div className="hero-grid">
+        <div className="container" style={{ maxWidth: 880, textAlign: 'center', margin: '0 auto' }}>
           <motion.div
-            initial={{ opacity: 0, y: 14 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
+            transition={{ duration: 0.26 }}
           >
-            <div className="hero-eyebrow">
+            <div className="hero-eyebrow" style={{ marginLeft: 'auto', marginRight: 'auto' }}>
               <ShieldCheck size={15} aria-hidden="true" />
-              20 local tools · zero server uploads
+              {totalLiveTools} live tools across 8 studios
             </div>
             <h1 className="hero-title">
-              Edit images in your browser,{' '}
-              <span className="hero-title-accent">never on a server.</span>
+              {SITE_CONFIG.tagline}
             </h1>
-            <p className="hero-sub">
-              Compress, convert, resize, upscale, remove backgrounds, create passport photos, and
-              build PDFs with fast WebAssembly codecs and on-device models. No account, no limits
-              beyond your own hardware.
+            <p className="hero-sub" style={{ marginLeft: 'auto', marginRight: 'auto' }}>
+              One calm, privacy-first browser platform organized into eight focused studios. No
+              accounts, no clutter, and honest labels for what runs locally versus what uses an
+              external service.
             </p>
-            <div className="hero-actions">
-              <Link to="/tools" className="btn btn-primary btn-lg">
-                Browse all 20 tools
-                <ArrowRight size={17} aria-hidden="true" />
-              </Link>
-              <Link to="/tools/image-compressor" className="btn btn-secondary btn-lg">
-                Compress an image
-              </Link>
-            </div>
-            <div className="hero-trust">
-              <span className="hero-trust-item">
-                <Lock size={14} aria-hidden="true" /> Files stay on device
-              </span>
-              <span className="hero-trust-item">
-                <WifiOff size={14} aria-hidden="true" /> Cached models run offline
-              </span>
-              <span className="hero-trust-item">
-                <FileCode2 size={14} aria-hidden="true" /> No sign-up required
-              </span>
-            </div>
-          </motion.div>
 
-          {/* Quick upload suggester */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.32, delay: 0.06 }}
-          >
-            {!quickFile ? (
-              <UploadDropzone
-                compact
-                title="Drop any image to get started"
-                accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,image/svg+xml,.jpg,.jpeg,.png,.webp,.avif,.heic,.heif,.svg"
-                acceptLabel="JPG, PNG, WebP, AVIF, HEIC, SVG"
-                onFiles={(files) => setQuickFile(files[0])}
-              />
-            ) : (
-              <div className="stage-card" style={{ padding: 20 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, marginBottom: 14 }}>
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, fontSize: 15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {quickFile.name}
-                    </div>
-                    <div style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-                      {formatBytes(quickFile.size)} · Pick a tool to open it directly:
-                    </div>
+            <form
+              className="hero-search-form"
+              style={{ margin: '0 auto' }}
+              onSubmit={handleSearchSubmit}
+              role="search"
+            >
+              <div className="input-search-wrap" style={{ maxWidth: 'none', flex: 1 }}>
+                <Search size={17} className="input-search-icon" aria-hidden="true" />
+                <input
+                  type="search"
+                  className="input-field with-icon"
+                  style={{ minHeight: 50 }}
+                  placeholder="Search tools… (e.g. compress, HEIC, passport, PDF)"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  aria-label="Search tools"
+                />
+              </div>
+              <button type="submit" className="btn btn-primary btn-lg">
+                Find
+              </button>
+            </form>
+
+            {query.trim() && (
+              <div style={{ marginTop: 16, textAlign: 'left', maxWidth: 640, marginLeft: 'auto', marginRight: 'auto' }}>
+                {searchResults.length === 0 ? (
+                  <div className="alert alert-info">
+                    <span>No live tools match “{query}”. Press Enter to open studio search.</span>
                   </div>
-                  <button
-                    type="button"
-                    className="btn btn-ghost btn-sm"
-                    onClick={() => setQuickFile(null)}
-                  >
-                    Change
-                  </button>
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(170px, 1fr))', gap: 8 }}>
-                  {suggested.map((tool) => (
-                    <button
-                      key={tool.id}
-                      type="button"
-                      className="send-to-item"
-                      onClick={() => launchToolWithFile(tool)}
-                    >
-                      <ToolIcon name={tool.icon} size={17} />
-                      <span>{tool.name}</span>
-                    </button>
-                  ))}
-                </div>
+                ) : (
+                  <div className="stage-card" style={{ padding: 10 }}>
+                    {searchResults.slice(0, 6).map((tool) => (
+                      <Link
+                        key={tool.id}
+                        to={getCanonicalToolUrl(tool)}
+                        className="cmd-item"
+                      >
+                        <div className="tool-icon" style={{ width: 34, height: 34 }}>
+                          <ToolIcon name={tool.icon} size={17} />
+                        </div>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div className="cmd-item-title">{tool.name}</div>
+                          <div className="cmd-item-sub">{tool.shortDesc}</div>
+                        </div>
+                        <ArrowRight size={15} color="var(--text-muted)" aria-hidden="true" />
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </motion.div>
         </div>
       </section>
 
-      {/* All 20 Tools Directory */}
-      <section className="section" id="tools">
+      {/* Saved & Recent Tools (only shown when user has activity) */}
+      {(favoriteTools.length > 0 || recentTools.length > 0) && (
+        <section className="section section-surface" style={{ paddingTop: 28, paddingBottom: 28 }}>
+          <div className="container" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {favoriteTools.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: 'var(--gold-text)' }}>
+                  <Star size={14} fill="currentColor" aria-hidden="true" /> Saved
+                </span>
+                <div className="chips-row">
+                  {favoriteTools.map((t) => (
+                    <Link key={t.id} to={getCanonicalToolUrl(t)} className="tool-chip">
+                      <ToolIcon name={t.icon} size={15} />
+                      {t.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {recentTools.length > 0 && (
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: 'var(--text-muted)' }}>
+                  <Clock size={14} aria-hidden="true" /> Recent
+                </span>
+                <div className="chips-row">
+                  {recentTools.map((t) => (
+                    <Link key={t.id} to={getCanonicalToolUrl(t)} className="tool-chip">
+                      <ToolIcon name={t.icon} size={15} />
+                      {t.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* 8 Studios */}
+      <section className="section" id="studios">
         <div className="container">
           <div style={{ marginBottom: 24 }}>
-            <h2 style={{ marginBottom: 6 }}>All image tools</h2>
-            <p>Search by task or filter by category. Every tool processes your real file locally.</p>
+            <h2 style={{ marginBottom: 6 }}>Eight focused studios</h2>
+            <p>Tool counts below are read directly from the single platform registry.</p>
           </div>
 
-          <div className="filter-bar">
-            <div className="tabs-row" role="tablist" aria-label="Tool categories">
-              {TOOL_CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={category === cat.id}
-                  className={`tab-btn ${category === cat.id ? 'active' : ''}`}
-                  onClick={() => setCategory(cat.id)}
+          <div className="studio-grid">
+            {STUDIOS.map((studio) => {
+              const count = getToolCountForStudio(studio.id);
+              const isActive = count > 0;
+              return (
+                <Link
+                  key={studio.id}
+                  to={studio.route}
+                  className={`studio-card ${isActive ? 'studio-card-active' : ''}`}
                 >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="input-search-wrap">
-              <Search size={17} className="input-search-icon" aria-hidden="true" />
-              <input
-                type="search"
-                className="input-field with-icon"
-                placeholder="Filter tools…"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label="Filter tools"
-              />
-            </div>
+                  <div className="tool-card-top">
+                    <div className="tool-icon">
+                      <ToolIcon name={studio.icon} size={22} />
+                    </div>
+                    <span className={`badge ${isActive ? 'badge-success' : ''}`}>
+                      {isActive
+                        ? `${count} tool${count === 1 ? '' : 's'}`
+                        : `Phase ${studio.phase}`}
+                    </span>
+                  </div>
+                  <h3>{studio.name}</h3>
+                  <p>{studio.description}</p>
+                  <div className="tool-card-foot">
+                    <span>{isActive ? 'Open studio' : 'View roadmap'}</span>
+                    <ArrowRight size={15} aria-hidden="true" />
+                  </div>
+                </Link>
+              );
+            })}
           </div>
-
-          {filteredTools.length === 0 ? (
-            <div className="alert alert-info">
-              <span>No tools match “{query}”. Try clearing the search or choosing All Tools.</span>
-            </div>
-          ) : (
-            <div className="tools-grid">
-              {filteredTools.map((tool, i) => (
-                <ToolCard key={tool.id} tool={tool} index={i} />
-              ))}
-            </div>
-          )}
         </div>
       </section>
 
-      {/* How On-Device Processing Works */}
+      {/* Popular Tools (hand-picked from registry) */}
       <section className="section section-subtle">
         <div className="container">
-          <div style={{ maxWidth: 640, marginBottom: 32 }}>
-            <h2 style={{ marginBottom: 8 }}>How on-device processing works</h2>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12, marginBottom: 24 }}>
+            <div>
+              <h2 style={{ marginBottom: 6 }}>Popular tools</h2>
+              <p>Frequently used on-device utilities from Image Studio.</p>
+            </div>
+            <Link to="/image-tools" className="btn btn-secondary btn-sm">
+              View all Image Studio tools <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="tools-grid">
+            {popularTools.map((tool, i) => (
+              <ToolCard key={tool.id} tool={tool} index={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Architecture / Privacy */}
+      <section className="section">
+        <div className="container">
+          <div style={{ maxWidth: 640, marginBottom: 28 }}>
+            <h2 style={{ marginBottom: 8 }}>Built for speed and honesty</h2>
             <p>
-              Instead of uploading your photos to a remote server, PixelKit sends the processing
-              code to your browser.
+              The home page never downloads image, PDF, or AI engines until you actually open a
+              tool that needs them.
             </p>
           </div>
 
@@ -246,32 +283,30 @@ export function HomePage() {
               <div className="tool-icon">
                 <Cpu size={22} aria-hidden="true" />
               </div>
-              <h3>Web Workers keep it responsive</h3>
+              <h3>Lazy-loaded engines</h3>
               <p>
-                Heavy image encoding, histogram adjustments, denoising, and inpainting run in a
-                dedicated background thread so buttons and sliders stay smooth.
+                Each category and heavy WebAssembly codec loads only on demand, keeping initial
+                navigation light and responsive on mobile devices.
               </p>
             </div>
-
             <div className="info-card">
               <div className="tool-icon cat-convert">
                 <HardDrive size={22} aria-hidden="true" />
               </div>
-              <h3>Real WebAssembly codecs</h3>
+              <h3>Local-first processing</h3>
               <p>
-                JPG, PNG, WebP, and AVIF compression and conversion use @jsquash WebAssembly builds,
-                while HEIC decoding uses libheif via heic-to and resizing uses pica.
+                Image compression, conversion, resizing, cropping, PDF creation, and on-device
+                models keep your files inside your browser memory.
               </p>
             </div>
-
             <div className="info-card">
               <div className="tool-icon cat-ai">
                 <ShieldCheck size={22} aria-hidden="true" />
               </div>
-              <h3>Cached client-side AI models</h3>
+              <h3>Isolated failure boundaries</h3>
               <p>
-                Upscaling (ESRGAN), background removal, object removal (LaMa ONNX), and face
-                detection download once into your browser cache and run locally.
+                Every tool runs inside its own error boundary so one corrupt file or browser limit
+                never blanks the rest of the platform.
               </p>
             </div>
           </div>
@@ -279,11 +314,11 @@ export function HomePage() {
       </section>
 
       {/* FAQ */}
-      <section className="section">
+      <section className="section section-subtle">
         <div className="container-narrow">
           <div style={{ marginBottom: 24 }}>
             <h2 style={{ marginBottom: 6 }}>Frequently asked questions</h2>
-            <p>Straight answers about privacy, formats, and browser limits.</p>
+            <p>Clear answers about privacy, architecture, and rollout.</p>
           </div>
           <FaqAccordion items={HOME_FAQ} />
         </div>

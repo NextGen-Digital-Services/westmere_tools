@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { ScanFace, UserSquare2, AlertTriangle } from 'lucide-react';
 import { PASSPORT_PRESETS, PRINT_SHEETS, mmToPx } from '../../config/passportPresets';
-import { detectFaceForAlignment } from '../../engines/passport';
+import { detectFaceForAlignment } from '../../engines/image/passport';
 import { decodeImage } from '../../utils/image';
 
 export function PassportWorkspace({ file, options, setOptions, onProcess, busy }) {

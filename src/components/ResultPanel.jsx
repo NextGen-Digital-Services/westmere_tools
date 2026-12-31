@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { BeforeAfterSlider } from './BeforeAfterSlider';
 import { ToolIcon } from './Icon';
 import { createZipFromResults } from '../services/processor';
-import { getSendToTargets } from '../config/tools';
+import { getSendToTargets, getCanonicalToolUrl } from '../config/tools';
 import { useApp } from '../context/AppContext';
 import { formatBytes, formatPercentChange, downloadBlob } from '../utils/format';
 
@@ -50,7 +50,7 @@ export function ResultPanel({ tool, results, beforeUrl, onReset }) {
     }
     setZipping(true);
     try {
-      const { blob, name } = await createZipFromResults(okResults, `pixelkit-${tool.slug}.zip`);
+      const { blob, name } = await createZipFromResults(okResults, `westmere-${tool.slug}.zip`);
       downloadBlob(blob, name);
     } finally {
       setZipping(false);
@@ -65,7 +65,7 @@ export function ResultPanel({ tool, results, beforeUrl, onReset }) {
       setHandoffFiles(outFiles);
     }
     setSendOpen(false);
-    navigate(`/tools/${targetTool.slug}`);
+    navigate(getCanonicalToolUrl(targetTool));
   };
 
   const sendTargets = useMemo(() => getSendToTargets(tool.id), [tool.id]);
