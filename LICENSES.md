@@ -30,4 +30,14 @@ This file tracks every third-party library, WebAssembly binary, and runtime AI m
 | `@jsquash/jpeg`, `@jsquash/png`, `@jsquash/webp`, `@jsquash/avif` | Apache-2.0 | WASM image codecs |
 | `@mediapipe/tasks-vision` + BlazeFace model | Apache-2.0 | Face detection (Passport Photo Maker) |
 | `Carve/LaMa-ONNX` (runtime download from Hugging Face) | Apache-2.0 | Object removal weights (cached in IndexedDB) |
+| `papaparse` (5.7.2) | MIT | CSV parsing (Developer Studio) |
+| `js-beautify` (2.1.0) | MIT | HTML formatter (Developer Studio) |
+| `csso` (5.0.5) | MIT | CSS minifier (Developer Studio) |
+| `terser` (5.51.4) | BSD-2-Clause | JS minifier (Developer Studio) |
+| `qrcode` (1.5.4) | MIT | QR code generator (Developer Studio) |
+| `sql-formatter` (15.10.1) | MIT | SQL formatter (Developer Studio) |
+| `diff` / jsdiff (10.0.1) | BSD-3-Clause | Text diff checker (Text Studio) |
+| `marked` (18.4.5) | MIT | Markdown to HTML (Text Studio) |
+| `turndown` (7.2.5) | MIT | HTML to Markdown (Text Studio) |
+| `spark-md5` (3.0.2) | MIT (or WTFPL dual; MIT elected) | MD5 hashing (Developer Studio) |
 | `vitest`, `jsdom`, `@playwright/test` | MIT / Apache-2.0 | Testing (devDependencies only) |

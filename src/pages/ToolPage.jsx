@@ -31,6 +31,23 @@ const BrushInpaintWorkspace = lazy(() => import('../components/workspaces/BrushI
 const PdfWorkspace = lazy(() => import('../components/workspaces/PdfWorkspace').then((m) => ({ default: m.PdfWorkspace })));
 const PassportWorkspace = lazy(() => import('../components/workspaces/PassportWorkspace').then((m) => ({ default: m.PassportWorkspace })));
 const SocialWorkspace = lazy(() => import('../components/workspaces/SocialWorkspace').then((m) => ({ default: m.SocialWorkspace })));
+// Developer & Text Studio lazy workspaces
+const StandardTextWorkspace = lazy(() => import('../components/workspaces/dev/StandardTextWorkspace').then((m) => ({ default: m.StandardTextWorkspace })));
+const JsonFormatterWorkspace = lazy(() => import('../components/workspaces/dev/JsonFormatterWorkspace').then((m) => ({ default: m.JsonFormatterWorkspace })));
+const JwtWorkspace = lazy(() => import('../components/workspaces/dev/DevSpecialWorkspaces').then((m) => ({ default: m.JwtWorkspace })));
+const UuidWorkspace = lazy(() => import('../components/workspaces/dev/DevSpecialWorkspaces').then((m) => ({ default: m.UuidWorkspace })));
+const PasswordWorkspace = lazy(() => import('../components/workspaces/dev/DevSpecialWorkspaces').then((m) => ({ default: m.PasswordWorkspace })));
+const HashWorkspace = lazy(() => import('../components/workspaces/dev/DevSpecialWorkspaces').then((m) => ({ default: m.HashWorkspace })));
+const RegexWorkspace = lazy(() => import('../components/workspaces/dev/DevSpecialWorkspaces').then((m) => ({ default: m.RegexWorkspace })));
+const TimestampWorkspace = lazy(() => import('../components/workspaces/dev/DevSpecialWorkspaces').then((m) => ({ default: m.TimestampWorkspace })));
+const QrWorkspace = lazy(() => import('../components/workspaces/dev/DevSpecialWorkspaces').then((m) => ({ default: m.QrWorkspace })));
+const ColorWorkspace = lazy(() => import('../components/workspaces/dev/DevSpecialWorkspaces').then((m) => ({ default: m.ColorWorkspace })));
+const TextCounterWorkspace = lazy(() => import('../components/workspaces/text/TextSpecialWorkspaces').then((m) => ({ default: m.TextCounterWorkspace })));
+const DiffWorkspace = lazy(() => import('../components/workspaces/text/TextSpecialWorkspaces').then((m) => ({ default: m.DiffWorkspace })));
+const LoremWorkspace = lazy(() => import('../components/workspaces/text/TextSpecialWorkspaces').then((m) => ({ default: m.LoremWorkspace })));
+const KeywordsWorkspace = lazy(() => import('../components/workspaces/text/TextSpecialWorkspaces').then((m) => ({ default: m.KeywordsWorkspace })));
+const ReadingTimeWorkspace = lazy(() => import('../components/workspaces/text/TextSpecialWorkspaces').then((m) => ({ default: m.ReadingTimeWorkspace })));
+const MarkdownWorkspace = lazy(() => import('../components/workspaces/text/TextSpecialWorkspaces').then((m) => ({ default: m.MarkdownWorkspace })));
 
 export function LegacyToolRedirect() {
   const { slug } = useParams();
@@ -57,9 +74,45 @@ export function ToolPage({ studioId }) {
     return <Navigate to={getCanonicalToolUrl(tool)} replace />;
   }
 
+  const isDevOrText = tool.studio === 'developer-tools' || tool.studio === 'text-tools';
+
+  const renderDevOrTextWorkspace = () => {
+    switch (tool.workspace) {
+      case 'dev-json-format': return <JsonFormatterWorkspace key={tool.id} tool={tool} />;
+      case 'dev-jwt': return <JwtWorkspace key={tool.id} tool={tool} />;
+      case 'dev-uuid': return <UuidWorkspace key={tool.id} tool={tool} />;
+      case 'dev-password': return <PasswordWorkspace key={tool.id} tool={tool} />;
+      case 'dev-hash': return <HashWorkspace key={tool.id} tool={tool} />;
+      case 'dev-regex': return <RegexWorkspace key={tool.id} tool={tool} />;
+      case 'dev-timestamp': return <TimestampWorkspace key={tool.id} tool={tool} />;
+      case 'dev-qr': return <QrWorkspace key={tool.id} tool={tool} />;
+      case 'dev-color': return <ColorWorkspace key={tool.id} tool={tool} />;
+      case 'text-counter': return <TextCounterWorkspace key={tool.id} tool={tool} />;
+      case 'text-diff': return <DiffWorkspace key={tool.id} tool={tool} />;
+      case 'text-lorem': return <LoremWorkspace key={tool.id} tool={tool} />;
+      case 'text-keywords': return <KeywordsWorkspace key={tool.id} tool={tool} />;
+      case 'text-reading-time': return <ReadingTimeWorkspace key={tool.id} tool={tool} />;
+      case 'text-md-html': return <MarkdownWorkspace key={tool.id} tool={tool} />;
+      default: return <StandardTextWorkspace key={tool.id} tool={tool} />;
+    }
+  };
+
   return (
     <ToolShell tool={tool} activeStudioId={studioId}>
-      <FileToolWorkspace key={tool.id} tool={tool} />
+      {isDevOrText ? (
+        <Suspense
+          fallback={
+            <div className="stage-card" style={{ padding: 40, textAlign: 'center' }}>
+              <Loader2 size={24} className="spin" style={{ margin: '0 auto 10px' }} />
+              <p>Loading workspace…</p>
+            </div>
+          }
+        >
+          {renderDevOrTextWorkspace()}
+        </Suspense>
+      ) : (
+        <FileToolWorkspace key={tool.id} tool={tool} />
+      )}
     </ToolShell>
   );
 }

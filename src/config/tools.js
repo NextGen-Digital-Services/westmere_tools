@@ -1,4 +1,6 @@
 import { STUDIOS_BY_ID } from './studios';
+import { DEVELOPER_TOOLS } from './developerTools';
+import { TEXT_TOOLS } from './textTools';
 
 /**
  * Single registry for all WESTMERE TOOLS tools.
@@ -781,7 +783,7 @@ const IMAGE_TOOLS = [
   },
 ];
 
-export const TOOLS = IMAGE_TOOLS.map((tool) => ({
+export const TOOLS = [...IMAGE_TOOLS, ...DEVELOPER_TOOLS, ...TEXT_TOOLS].map((tool) => ({
   ...tool,
   canonicalUrl: `/${tool.studio}/${tool.slug}`,
 }));
@@ -829,9 +831,22 @@ export function getFiltersForStudio(studioId) {
   const tools = getToolsForStudio(studioId);
   const cats = [...new Set(tools.map((t) => t.category))];
   if (cats.length <= 1) return [{ id: 'all', label: 'All' }];
+  const labelMap = {
+    json: 'JSON',
+    data: 'Data',
+    encode: 'Encode',
+    security: 'Security',
+    code: 'Code',
+    utility: 'Utilities',
+    count: 'Counters',
+    format: 'Format',
+    clean: 'Clean',
+    analyze: 'Analyze',
+    generate: 'Generate',
+  };
   return [
     { id: 'all', label: 'All' },
-    ...cats.map((c) => ({ id: c, label: c[0].toUpperCase() + c.slice(1) })),
+    ...cats.map((c) => ({ id: c, label: labelMap[c] || c[0].toUpperCase() + c.slice(1) })),
   ];
 }
 

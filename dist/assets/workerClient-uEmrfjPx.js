@@ -1,0 +1,1 @@
+import{w as t}from"./comlink-CPG-Ccvr.js";let e=null,r=null;function o(){return r||(e=new Worker(new URL("/assets/imageWorker-DgEiRHr9.js",import.meta.url),{type:"module"}),r=t(e)),r}function l(){e&&(e.terminate(),e=null,r=null)}export{o as g,l as r};

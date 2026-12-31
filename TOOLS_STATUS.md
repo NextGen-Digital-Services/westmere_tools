@@ -1,46 +1,92 @@
 # WESTMERE TOOLS — Tool Status Matrix
 
-Last updated: **2026-12-31** (Phase 1 complete)
+Last updated: **2026-12-31** (Phase 2 complete — **58 live tools**)
 
 Legend:
 - **Working** — Implemented and verified locally in the browser with real outputs.
 - **Needs API key** — Requires the user's own Gemini or OpenAI key stored in browser settings (Phase 6).
 - **Needs backend** — Requires a server or third-party API to run honestly without faking results (Phase 5).
-- **Planned (Phase N)** — Scheduled for a later build phase; no stub or fake output exists.
+- **Planned (Phase N)** — Scheduled for a later build phase.
 
-## Image Studio (`/image-tools`) — Phase 1
+## Developer Studio (`/developer-tools`) — 23 tools (Phase 2)
 
 | Tool | Canonical URL | Status | Tested | Known limits |
 |---|---|---|---|---|
-| AI Image Upscaler | `/image-tools/ai-image-upscaler` | Working | 2026-12-31 (route/build) | ESRGAN Slim 2×/4×; blocks outputs exceeding browser canvas limit (16 MP iOS / 64 MP desktop). |
-| Image Compressor | `/image-tools/image-compressor` | Working | 2026-12-31 (E2E PNG→WebP + corrupt file) | AVIF encoding is slow in WASM; PNG is lossless so Target KB cannot shrink PNG below lossless size. |
-| Image Resizer | `/image-tools/image-resizer` | Working | 2026-12-31 (unit + E2E 50%→100×100) | Rejects outputs exceeding safe browser canvas limits. |
-| Image Converter | `/image-tools/image-converter` | Working | 2026-12-31 (route/build) | Transparency flattened onto chosen colour for JPG; AVIF slower than WebP/JPG. |
-| Background Remover | `/image-tools/background-remover` | Working | 2026-12-31 (route/build) | Uses `@imgly/background-removal` (**AGPL-3.0**, isolated in `src/engines/image/bgRemove.js`). First run downloads ~20–40 MB model. |
-| AI Image Enhancer | `/image-tools/ai-image-enhancer` | Working | 2026-12-31 (route/build) | Preview runs on scaled copy (max 680 px); optional ESRGAN 2× pass obeys canvas limits. |
-| Image Cropper | `/image-tools/image-cropper` | Working | 2026-12-31 (E2E crop) | EXIF-aware; extracts original pixels without resampling. |
-| Image Rotator | `/image-tools/image-rotator` | Working | 2026-12-31 (E2E +90°) | Free angles resample pixels; transparent corners require PNG/WebP. |
-| HEIC to JPG | `/image-tools/heic-to-jpg` | Working | 2026-12-31 (route/build) | Uses `heic-to` (**LGPL-3.0**). Multi-frame bursts decode primary frame. |
-| WebP to PNG | `/image-tools/webp-to-png` | Working | 2026-12-31 (route/build) | Animated WebP exports first frame. |
-| PNG to JPG | `/image-tools/png-to-jpg` | Working | 2026-12-31 (route/build) | Flattens alpha onto chosen background colour. |
-| JPG to PDF | `/image-tools/jpg-to-pdf` (also listed in `/pdf-tools`) | Working | 2026-12-31 (E2E PDF) | WebP/AVIF transcoded to PNG inside PDF; large batches use high memory. |
-| SVG to PNG | `/image-tools/svg-to-png` | Working | 2026-12-31 (unit + E2E external ref block) | External URLs, scripts, and `<foreignObject>` intentionally blocked. |
-| PNG to SVG | `/image-tools/png-to-svg` | Working | 2026-12-31 (E2E trace) | Best for logos and flat art, not photos. |
-| Photo Restoration | `/image-tools/photo-restoration` | Working | 2026-12-31 (route/build) | No face reconstruction or colourisation; brush inpainting + fade/cast/denoise. |
-| AI Object Remover | `/image-tools/ai-object-remover` | Working | 2026-12-31 (route/build) | First run downloads LaMa ONNX (~200 MB) from Hugging Face; local patch fallback available offline. |
-| Passport Photo Maker | `/image-tools/passport-photo-maker` | Working | 2026-12-31 (unit mmToPx + route/build) | Always verify official government specs; MediaPipe auto-align falls back to manual sliders. |
-| Bulk Image Resizer | `/image-tools/bulk-image-resizer` | Working | 2026-12-31 (route/build) | Soft limit of 50 files per batch. |
-| Social Media Resizer | `/image-tools/social-media-resizer` (also listed in `/creator-tools`) | Working | 2026-12-31 (route/build) | Crop mode centres automatically; use Image Cropper for custom framing. |
-| Image Watermark Remover | `/image-tools/watermark-remover` | Working | 2026-12-31 (E2E permission gate) | Requires ownership/permission checkbox; no automatic stock-watermark removal. |
+| JSON Formatter | `/developer-tools/json-formatter` | Working | 2026-12-31 (unit + E2E) | Tree view capped at 250 KB to keep DOM responsive; text runs in worker >80 KB. |
+| JSON Validator | `/developer-tools/json-validator` | Working | 2026-12-31 (unit + route) | Strict RFC 8259 JSON; reports line and column. |
+| JSON Minifier | `/developer-tools/json-minifier` | Working | 2026-12-31 (unit + route) | Reports original, minified, and saved bytes. |
+| JSON to CSV | `/developer-tools/json-to-csv` | Working | 2026-12-31 (unit + route) | Nested objects flattened; formula cells (`= + - @`) escaped when enabled. |
+| CSV to JSON | `/developer-tools/csv-to-json` | Working | 2026-12-31 (unit + route) | Powered by PapaParse; supports quoted commas & newlines. |
+| Base64 Encode | `/developer-tools/base64-encode` | Working | 2026-12-31 (unit vector + route) | Unicode-safe UTF-8, optional URL-safe. |
+| Base64 Decode | `/developer-tools/base64-decode` | Working | 2026-12-31 (unit vector + route) | Unicode-safe UTF-8, handles malformed input cleanly. |
+| URL Encode | `/developer-tools/url-encode` | Working | 2026-12-31 (unit vector + route) | Component or Full URL mode. |
+| URL Decode | `/developer-tools/url-decode` | Working | 2026-12-31 (unit vector + route) | Catches malformed `%` escapes cleanly. |
+| JWT Decoder | `/developer-tools/jwt-decoder` | Working | 2026-12-31 (unit + E2E) | **Signature is NOT verified.** |
+| UUID Generator | `/developer-tools/uuid-generator` | Working | 2026-12-31 (unit + route) | v4 and RFC 9562 v7, up to 1,000 per run via Web Crypto. |
+| Password Generator | `/developer-tools/password-generator` | Working | 2026-12-31 (unit + route) | Rejection sampling via `crypto.getRandomValues` (zero modulo bias). |
+| Hash Generator | `/developer-tools/hash-generator` | Working | 2026-12-31 (unit vectors + E2E) | MD5 & SHA-1 flagged unsafe for security; supports text & files. |
+| Regex Tester | `/developer-tools/regex-tester` | Working | 2026-12-31 (unit + route) | Runs in dedicated Web Worker with 1.5 s timeout to stop runaway backtracking. |
+| HTML Formatter | `/developer-tools/html-formatter` | Working | 2026-12-31 (unit + route) | Powered by `js-beautify`. |
+| CSS Minifier | `/developer-tools/css-minifier` | Working | 2026-12-31 (unit + route) | Powered by `csso`. |
+| JS Minifier | `/developer-tools/js-minifier` | Working | 2026-12-31 (unit + route) | Powered by `terser`; reports syntax error line/col. |
+| HTML Entity Encoder | `/developer-tools/html-entity-encoder` | Working | 2026-12-31 (unit + route) | Encode & decode modes (named, decimal, hex). |
+| Unix Timestamp | `/developer-tools/unix-timestamp` | Working | 2026-12-31 (unit vector + E2E) | Seconds & ms, UTC & local, both directions. |
+| QR Code Generator | `/developer-tools/qr-code-generator` | Working | 2026-12-31 (unit + route) | Text/URL/Wi-Fi/vCard, PNG/SVG, WCAG low-contrast warning. |
+| XML Formatter | `/developer-tools/xml-formatter` | Working | 2026-12-31 (unit + route) | Local DOMParser validation (no external DTD fetching). |
+| SQL Formatter | `/developer-tools/sql-formatter` | Working | 2026-12-31 (unit + route) | Powered by `sql-formatter` with dialect selector. |
+| Color Converter | `/developer-tools/color-converter` | Working | 2026-12-31 (unit vector + E2E) | HEX/RGB/HSL, picker, WCAG AA/AAA contrast checker. |
 
-## Upcoming Studios (Phases 2–7)
+## Text Studio (`/text-tools`) — 15 tools (Phase 2)
+
+| Tool | Canonical URL | Status | Tested | Known limits |
+|---|---|---|---|---|
+| Word Counter | `/text-tools/word-counter` | Working | 2026-12-31 (unit + E2E) | `Intl.Segmenter`; Hindi danda `।` and Urdu full stop `۔` supported. |
+| Character Counter | `/text-tools/character-counter` | Working | 2026-12-31 (unit + route) | Grapheme-safe (with/without spaces, bytes, code points). |
+| Sentence Counter | `/text-tools/sentence-counter` | Working | 2026-12-31 (unit + route) | Punctuation-based across `. ! ? । ॥ ۔ ؟`. |
+| Case Converter | `/text-tools/case-converter` | Working | 2026-12-31 (unit + route) | Upper, lower, title, sentence, camel, snake, kebab. |
+| Remove Duplicate Lines | `/text-tools/remove-duplicate-lines` | Working | 2026-12-31 (unit + route) | Case-sensitive & trim toggles, reports removed count. |
+| Remove Extra Spaces | `/text-tools/remove-extra-spaces` | Working | 2026-12-31 (unit + route) | Collapse spaces, tabs, trim lines, blank lines. |
+| Text Sorter | `/text-tools/text-sorter` | Working | 2026-12-31 (unit + route) | A–Z, Z–A, numeric, length, locale-aware `Intl.Collator`. |
+| Diff Checker | `/text-tools/diff-checker` | Working | 2026-12-31 (unit + route) | `jsdiff`; inline & side-by-side, lines/words/chars. |
+| Lorem Ipsum Generator | `/text-tools/lorem-ipsum-generator` | Working | 2026-12-31 (unit + route) | Paragraphs, sentences, words (up to 100). |
+| Slug Generator | `/text-tools/slug-generator` (shared w/ SEO) | Working | 2026-12-31 (unit + E2E) | Separator, lowercase, transliterate or preserve Unicode. |
+| Keyword Density Checker | `/text-tools/keyword-density-checker` (shared w/ SEO) | Working | 2026-12-31 (unit + route) | 1-, 2-, 3-word phrases, stop-word toggle, CSV export. |
+| Reading Time Calculator | `/text-tools/reading-time-calculator` | Working | 2026-12-31 (unit + route) | Adjustable reading & speaking WPM. |
+| Markdown to HTML | `/text-tools/markdown-to-html` | Working | 2026-12-31 (unit + route) | `marked` + `DOMPurify` sanitized preview & source. |
+| HTML to Markdown | `/text-tools/html-to-markdown` | Working | 2026-12-31 (unit + route) | `turndown` ATX Markdown output. |
+| Text Reverser | `/text-tools/text-reverser` | Working | 2026-12-31 (unit + route) | Grapheme-safe characters, words, or lines (keeps emoji intact). |
+
+## Image Studio (`/image-tools`) — 20 tools (Phase 1)
+
+| Tool | Canonical URL | Status | Tested | Known limits |
+|---|---|---|---|---|
+| AI Image Upscaler | `/image-tools/ai-image-upscaler` | Working | 2026-12-31 (route/build) | ESRGAN Slim 2×/4×; blocks outputs exceeding canvas limit. |
+| Image Compressor | `/image-tools/image-compressor` | Working | 2026-12-31 (E2E) | AVIF encoding is slow in WASM; PNG is lossless. |
+| Image Resizer | `/image-tools/image-resizer` | Working | 2026-12-31 (unit + E2E) | Rejects outputs exceeding canvas limit. |
+| Image Converter | `/image-tools/image-converter` | Working | 2026-12-31 (route/build) | Flattens transparency onto fill colour for JPG. |
+| Background Remover | `/image-tools/background-remover` | Working | 2026-12-31 (route/build) | `@imgly/background-removal` (**AGPL-3.0**, isolated). |
+| AI Image Enhancer | `/image-tools/ai-image-enhancer` | Working | 2026-12-31 (route/build) | Scaled preview; optional 2× AI upscale pass. |
+| Image Cropper | `/image-tools/image-cropper` | Working | 2026-12-31 (E2E) | EXIF-aware, lossless pixel extraction. |
+| Image Rotator | `/image-tools/image-rotator` | Working | 2026-12-31 (E2E) | Free angles resample pixels. |
+| HEIC to JPG | `/image-tools/heic-to-jpg` | Working | 2026-12-31 (route/build) | `heic-to` (**LGPL-3.0**). Primary frame only. |
+| WebP to PNG | `/image-tools/webp-to-png` | Working | 2026-12-31 (route/build) | Animated WebP exports first frame. |
+| PNG to JPG | `/image-tools/png-to-jpg` | Working | 2026-12-31 (route/build) | Flattens transparency onto chosen colour. |
+| JPG to PDF | `/image-tools/jpg-to-pdf` (shared w/ PDF) | Working | 2026-12-31 (E2E) | Large batches increase PDF memory usage. |
+| SVG to PNG | `/image-tools/svg-to-png` | Working | 2026-12-31 (unit + E2E) | External URLs, scripts & foreignObject blocked. |
+| PNG to SVG | `/image-tools/png-to-svg` | Working | 2026-12-31 (E2E) | Best for logos and flat art, not photos. |
+| Photo Restoration | `/image-tools/photo-restoration` | Working | 2026-12-31 (route/build) | No face reconstruction or colourisation. |
+| AI Object Remover | `/image-tools/ai-object-remover` | Working | 2026-12-31 (route/build) | First run downloads LaMa ONNX (~200 MB); local patch fallback. |
+| Passport Photo Maker | `/image-tools/passport-photo-maker` | Working | 2026-12-31 (unit + route) | Always verify official government requirements. |
+| Bulk Image Resizer | `/image-tools/bulk-image-resizer` | Working | 2026-12-31 (route/build) | Soft limit of 50 files per run. |
+| Social Media Resizer | `/image-tools/social-media-resizer` (shared w/ Creator) | Working | 2026-12-31 (route/build) | Crop mode centres automatically. |
+| Image Watermark Remover | `/image-tools/watermark-remover` | Working | 2026-12-31 (E2E) | Requires permission checkbox; no auto stock-watermark removal. |
+
+## Upcoming Studios (Phases 3–7)
 
 | Studio | Route | Planned Phase |
 |---|---|---|
-| Developer Studio | `/developer-tools` | Phase 2 |
-| Text Studio | `/text-tools` | Phase 2 |
 | Business Studio | `/business-tools` | Phase 3 |
-| PDF Studio | `/pdf-tools` | Phase 4 (`jpg-to-pdf` already live via canonical `/image-tools/jpg-to-pdf`) |
-| SEO Studio | `/seo-tools` | Phase 5 |
+| PDF Studio | `/pdf-tools` | Phase 4 (`jpg-to-pdf` live via `/image-tools/jpg-to-pdf`) |
+| SEO Studio | `/seo-tools` | Phase 5 (`slug-generator` & `keyword-density-checker` live via `/text-tools/*`) |
 | AI Studio | `/ai-tools` | Phase 6 |
-| Creator Studio | `/creator-tools` | Phase 7 (`social-media-resizer` already live via canonical `/image-tools/social-media-resizer`) |
+| Creator Studio | `/creator-tools` | Phase 7 (`social-media-resizer` live via `/image-tools/social-media-resizer`) |

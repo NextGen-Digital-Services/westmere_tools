@@ -138,7 +138,7 @@ test('All 8 studios and all 20 Image Studio tool routes load with zero console e
 
   for (const tool of TOOLS) {
     await page.goto(getCanonicalToolUrl(tool));
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(tool.name);
+    await expect(page.getByRole('heading', { level: 1 }).first()).toContainText(tool.name);
   }
 
   expect(errors).toEqual([]);
