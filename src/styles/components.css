@@ -344,6 +344,28 @@
   display: none;
 }
 
+@media (max-width: 380px) {
+  .navbar {
+    padding: 0 10px;
+  }
+  .brand {
+    gap: 6px;
+  }
+  .brand-wordmark {
+    font-size: 13px;
+    letter-spacing: 0.02em;
+  }
+  .nav-actions {
+    gap: 4px;
+  }
+  .search-trigger {
+    padding: 0 8px;
+  }
+  .hero-search-form {
+    flex-direction: column;
+  }
+}
+
 @media (min-width: 900px) {
   .navbar {
     padding: 0 var(--space-6);
