@@ -2,6 +2,7 @@ import { STUDIOS_BY_ID } from './studios';
 import { DEVELOPER_TOOLS } from './developerTools';
 import { TEXT_TOOLS } from './textTools';
 import { BUSINESS_TOOLS } from './businessTools';
+import { PDF_TOOLS } from './pdfTools';
 
 /**
  * Single registry for all WESTMERE TOOLS tools.
@@ -784,7 +785,7 @@ const IMAGE_TOOLS = [
   },
 ];
 
-export const TOOLS = [...IMAGE_TOOLS, ...DEVELOPER_TOOLS, ...TEXT_TOOLS, ...BUSINESS_TOOLS].map((tool) => ({
+export const TOOLS = [...IMAGE_TOOLS, ...DEVELOPER_TOOLS, ...TEXT_TOOLS, ...BUSINESS_TOOLS, ...PDF_TOOLS].map((tool) => ({
   ...tool,
   canonicalUrl: `/${tool.studio}/${tool.slug}`,
 }));
@@ -848,6 +849,8 @@ export function getFiltersForStudio(studioId) {
     finance: 'Finance',
     date: 'Date & Time',
     tools: 'Utilities',
+    organize: 'Organize',
+    edit: 'Edit & Sign',
   };
   return [
     { id: 'all', label: 'All' },

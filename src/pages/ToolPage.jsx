@@ -64,6 +64,12 @@ const UpiQrWorkspace = lazy(() => import('../components/workspaces/business/Busi
 const BusinessCardWorkspace = lazy(() => import('../components/workspaces/business/BusinessTools').then((m) => ({ default: m.BusinessCardWorkspace })));
 const BarcodeWorkspace = lazy(() => import('../components/workspaces/business/BusinessTools').then((m) => ({ default: m.BarcodeWorkspace })));
 const ExpenseWorkspace = lazy(() => import('../components/workspaces/business/BusinessTools').then((m) => ({ default: m.ExpenseWorkspace })));
+// PDF Studio lazy workspaces
+const PdfMergeWorkspace = lazy(() => import('../components/workspaces/pdf/PdfMergeWorkspace').then((m) => ({ default: m.PdfMergeWorkspace })));
+const PdfSharedWorkspace = lazy(() => import('../components/workspaces/pdf/PdfSharedWorkspace').then((m) => ({ default: m.PdfSharedWorkspace })));
+const WordToPdfWorkspace = lazy(() => import('../components/workspaces/pdf/PdfSpecialWorkspaces').then((m) => ({ default: m.WordToPdfWorkspace })));
+const SignPdfWorkspace = lazy(() => import('../components/workspaces/pdf/PdfSpecialWorkspaces').then((m) => ({ default: m.SignPdfWorkspace })));
+const PdfEditorWorkspace = lazy(() => import('../components/workspaces/pdf/PdfSpecialWorkspaces').then((m) => ({ default: m.PdfEditorWorkspace })));
 
 export function LegacyToolRedirect() {
   const { slug } = useParams();
@@ -93,7 +99,8 @@ export function ToolPage({ studioId }) {
   const isCustomWorkspace =
     tool.studio === 'developer-tools' ||
     tool.studio === 'text-tools' ||
-    tool.studio === 'business-tools';
+    tool.studio === 'business-tools' ||
+    tool.studio === 'pdf-tools';
 
   const renderCustomWorkspace = () => {
     switch (tool.workspace) {
@@ -127,6 +134,11 @@ export function ToolPage({ studioId }) {
       case 'biz-card': return <BusinessCardWorkspace key={tool.id} tool={tool} />;
       case 'biz-barcode': return <BarcodeWorkspace key={tool.id} tool={tool} />;
       case 'biz-expense': return <ExpenseWorkspace key={tool.id} tool={tool} />;
+      case 'pdf-merge': return <PdfMergeWorkspace key={tool.id} tool={tool} />;
+      case 'pdf-shared': return <PdfSharedWorkspace key={tool.id} tool={tool} />;
+      case 'pdf-word': return <WordToPdfWorkspace key={tool.id} tool={tool} />;
+      case 'pdf-sign': return <SignPdfWorkspace key={tool.id} tool={tool} />;
+      case 'pdf-editor': return <PdfEditorWorkspace key={tool.id} tool={tool} />;
       default: return <StandardTextWorkspace key={tool.id} tool={tool} />;
     }
   };

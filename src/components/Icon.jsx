@@ -59,6 +59,11 @@ import {
   ScanBarcode,
   TrendingUp,
   Tag,
+  Merge,
+  Split,
+  FileMinus,
+  FilePlus,
+  ListOrdered,
 } from 'lucide-react';
 
 const ICON_MAP = {
@@ -121,6 +126,11 @@ const ICON_MAP = {
   ScanBarcode,
   TrendingUp,
   Tag,
+  Merge,
+  Split,
+  FileMinus,
+  FilePlus,
+  ListOrdered,
 };
 
 export function ToolIcon({ name, size = 20, strokeWidth = 2, className = '' }) {

@@ -1,6 +1,6 @@
 # WESTMERE TOOLS — Tool Status Matrix
 
-Last updated: **2026-12-31** (Phase 3 complete — **75 live tools**)
+Last updated: **2026-12-31** (Phase 4 complete — **92 live tools**)
 
 Legend:
 - **Working** — Implemented and verified locally in the browser with real outputs.
@@ -103,11 +103,33 @@ Legend:
 | Barcode Generator | `/business-tools/barcode-generator` | Working | 2026-12-31 (unit vector + E2E) | CODE128, EAN-13, UPC, CODE39 with check digit validation. |
 | Expense Calculator | `/business-tools/expense-calculator` | Working | 2026-12-31 (unit + E2E) | Saved locally in `localStorage`; category chart + CSV import/export. |
 
-## Upcoming Studios (Phases 4–7)
+## PDF Studio (`/pdf-tools`) — 18 tools (17 new + shared `jpg-to-pdf`, Phase 4)
+
+| Tool | Canonical URL | Status | Tested | Known limits |
+|---|---|---|---|---|
+| Merge PDF | `/pdf-tools/merge-pdf` | Working | 2026-12-31 (unit + E2E 3+4=7p) | Encrypted inputs must be unlocked first; 50 MB/file guard. |
+| Split PDF | `/pdf-tools/split-pdf` | Working | 2026-12-31 (unit 10÷3=3,3,3,1 + route) | ZIP via `fflate`; 50 MB guard. |
+| Compress PDF | `/pdf-tools/compress-pdf` | Working | 2026-12-31 (route/build) | Lossless (qpdf) & Strong (JPEG); keeps original if not smaller. Strong removes text/links. |
+| Rotate PDF | `/pdf-tools/rotate-pdf` | Working | 2026-12-31 (unit + E2E corrupt check) | Adds +90°/180°/270° modulo 360°. |
+| Delete PDF Pages | `/pdf-tools/delete-pages` | Working | 2026-12-31 (unit + route) | Never allows deleting every page. |
+| Extract PDF Pages | `/pdf-tools/extract-pages` | Working | 2026-12-31 (unit + route) | Combined PDF or separate ZIP. |
+| Reorder PDF Pages | `/pdf-tools/reorder-pages` | Working | 2026-12-31 (unit + route) | Lazy thumbnails + arrow/reverse controls. |
+| PDF to JPG | `/pdf-tools/pdf-to-jpg` | Working | 2026-12-31 (route/build) | 72/150/300 DPI; mobile canvas cap. |
+| JPG to PDF | `/image-tools/jpg-to-pdf` (shared) | Working | 2026-12-31 (E2E redirect + PDF) | Canonical URL lives in Image Studio. |
+| PDF to Word | `/pdf-tools/pdf-to-word` | Working | 2026-12-31 (route/build) | Rebuilds paragraphs/headings; optional Tesseract OCR (`eng`/`hin`/`urd`). Tables may change. |
+| Word to PDF | `/pdf-tools/word-to-pdf` | Working | 2026-12-31 (unit + E2E .doc reject) | DOCX only (rejects `.doc`). Print recommended for selectable text. |
+| PDF Watermark | `/pdf-tools/pdf-watermark` | Working | 2026-12-31 (unit rotated + Hindi/Urdu) | Hindi/Urdu rendered via canvas image (non-selectable). |
+| Page Numbers | `/pdf-tools/page-numbers` | Working | 2026-12-31 (unit rotated + route) | CropBox + rotation aware. |
+| Protect PDF | `/pdf-tools/protect-pdf` | Working | 2026-12-31 (unit qpdf AES-256) | Lost passwords cannot be recovered. |
+| Unlock PDF | `/pdf-tools/unlock-pdf` | Working | 2026-12-31 (unit qpdf exact/wrong pw) | Requires valid password + authorisation checkbox; no cracking. |
+| Sign PDF | `/pdf-tools/sign-pdf` | Working | 2026-12-31 (route/build) | Visual signature only (NOT certificate-based digital signature). |
+| PDF Editor | `/pdf-tools/pdf-editor` | Working | 2026-12-31 (route/build) | Overlay only; whiteout is NOT secure redaction. |
+| PDF Metadata Remover | `/pdf-tools/metadata-remover` | Working | 2026-12-31 (unit XMP + E2E) | Removes Info dict & XMP; re-reads output to verify. |
+
+## Upcoming Studios (Phases 5–7)
 
 | Studio | Route | Planned Phase |
 |---|---|---|
-| PDF Studio | `/pdf-tools` | Phase 4 (`jpg-to-pdf` live via `/image-tools/jpg-to-pdf`) |
 | SEO Studio | `/seo-tools` | Phase 5 (`slug-generator` & `keyword-density-checker` live via `/text-tools/*`) |
 | AI Studio | `/ai-tools` | Phase 6 |
 | Creator Studio | `/creator-tools` | Phase 7 (`social-media-resizer` live via `/image-tools/social-media-resizer`) |

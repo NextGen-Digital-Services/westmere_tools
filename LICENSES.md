@@ -43,4 +43,11 @@ This file tracks every third-party library, WebAssembly binary, and runtime AI m
 | `decimal.js` (10.6.0) | MIT | Exact decimal money math (Business Studio) |
 | `jsbarcode` (3.12.3) | MIT | Barcode generator (Business Studio) |
 | `html2canvas` (1.4.1) | MIT | Browser-shaped A4 PDF export (Business Studio) |
+| `pdfjs-dist` (6.5.438) | Apache-2.0 | PDF rendering, thumbnails, text extraction (bundled worker/cMaps/fonts) |
+| `@pdf-lib/fontkit` (1.1.1) | MIT | Custom font embedding support for `pdf-lib` |
+| `@neslinesli93/qpdf-wasm` (0.3.1) / qpdf | ISC (wrapper) / Apache-2.0 (qpdf) | AES-256 encrypt, decrypt, lossless optimise, repair |
+| `docx` (9.23.0) | MIT | Word `.docx` generation (PDF to Word) |
+| `docx-preview` (0.4.1) | Apache-2.0 | Word `.docx` rendering (Word to PDF) |
+| `tesseract.js` (7.0.0) | Apache-2.0 | On-device OCR (`eng`, `hin`, `urd`) |
+| `fflate` (0.8.4) | MIT | Fast ZIP packaging (PDF Studio) |
 | `vitest`, `jsdom`, `@playwright/test` | MIT / Apache-2.0 | Testing (devDependencies only) |
