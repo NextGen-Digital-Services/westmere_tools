@@ -26,8 +26,10 @@ export function ToolCard({ tool, index = 0 }) {
             <ToolIcon name={tool.icon} size={22} />
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            {tool.category === 'ai' && <span className="badge badge-accent">On-device AI</span>}
-            {tool.multiple && tool.category !== 'ai' && <span className="badge">Batch</span>}
+            {tool.status === 'needs-backend' && <span className="badge badge-warning">Needs backend</span>}
+            {tool.status === 'needs-api-key' && <span className="badge badge-accent">Needs API key</span>}
+            {tool.status !== 'needs-backend' && tool.status !== 'needs-api-key' && tool.category === 'ai' && <span className="badge badge-accent">On-device AI</span>}
+            {tool.status !== 'needs-backend' && tool.status !== 'needs-api-key' && tool.multiple && tool.category !== 'ai' && <span className="badge">Batch</span>}
             <button
               type="button"
               className="fav-btn"

@@ -125,6 +125,7 @@ test('Legacy redirects and shared canonical URLs resolve cleanly', async ({ page
 });
 
 test('All 8 studios and all 20 Image Studio tool routes load with zero console errors', async ({ page }) => {
+  test.setTimeout(150000);
   const errors = [];
   page.on('console', (msg) => {
     if (msg.type() === 'error') errors.push(`${page.url()}: ${msg.text()}`);

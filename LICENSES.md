@@ -49,5 +49,19 @@ This file tracks every third-party library, WebAssembly binary, and runtime AI m
 | `docx` (9.23.0) | MIT | Word `.docx` generation (PDF to Word) |
 | `docx-preview` (0.4.1) | Apache-2.0 | Word `.docx` rendering (Word to PDF) |
 | `tesseract.js` (7.0.0) | Apache-2.0 | On-device OCR (`eng`, `hin`, `urd`) |
-| `fflate` (0.8.4) | MIT | Fast ZIP packaging (PDF Studio) |
+| `fflate` (0.8.4) | MIT | Fast ZIP packaging (PDF & SEO Studios) |
+| `@huggingface/transformers` | Apache-2.0 | In-browser Whisper ONNX transcription (AI Studio) |
+| `kokoro-js` + `Kokoro-82M-v1.0-ONNX` | Apache-2.0 | In-browser English TTS WAV synthesis (AI Studio) |
+| `Xenova/whisper-tiny(.en)` / `whisper-base` (runtime download) | MIT | OpenAI Whisper weights (ONNX cached in browser) |
 | `vitest`, `jsdom`, `@playwright/test` | MIT / Apache-2.0 | Testing (devDependencies only) |
+
+## External Public Lookup Services (SEO & Business Studios)
+
+These tools contact third-party HTTPS endpoints directly from the user's browser (no proxy or backend). Review each provider's current terms before high-volume commercial deployment:
+
+| Service | Used By | Notes / Commercial Terms |
+|---|---|---|
+| **Cloudflare DNS-over-HTTPS** (`cloudflare-dns.com`) | DNS Lookup | Public JSON DoH endpoint; subject to Cloudflare rate limits and service terms. |
+| **Google Public DNS DoH** (`dns.google`) | DNS Lookup | Public JSON DoH endpoint; subject to Google Public DNS terms and rate limits. |
+| **`ipwho.is` / IPWho** (`https://ipwho.is/`) | IP Lookup | Free tier supports CORS and reportedly allows commercial use on current free plans with daily request caps (no SLA/support; returns HTTP 429 when exceeded). Confirm current official terms at `ipwho.is` / `ipwhois.io` before commercial launch. Private/reserved IPs (e.g. `192.168.1.1`) are checked locally with zero network call. |
+| **`open.er-api.com`** (ExchangeRate-API open access) | Currency Converter | Free indicative exchange rates cached locally with attribution and rate date. |

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ChevronDown, Search, Sun, Moon, Menu, X } from 'lucide-react';
+import { ChevronDown, Search, Sun, Moon, Menu, X, KeyRound } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { SITE_CONFIG } from '../config/site';
 import { STUDIOS } from '../config/studios';
@@ -74,6 +74,15 @@ export function Navbar() {
             <span className="search-kbd">Ctrl K</span>
           </button>
 
+          <Link
+            to="/settings/api-keys"
+            className="icon-btn nav-apikeys-desktop"
+            aria-label="API Key Settings"
+            title="API Key Settings"
+          >
+            <KeyRound size={17} aria-hidden="true" />
+          </Link>
+
           <button
             type="button"
             className="icon-btn"
@@ -144,6 +153,7 @@ export function Navbar() {
             transition={{ duration: 0.14 }}
           >
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              <Link to="/settings/api-keys" className="btn btn-primary btn-sm">API Keys</Link>
               <Link to="/about" className="btn btn-secondary btn-sm">About</Link>
               <Link to="/privacy" className="btn btn-secondary btn-sm">Privacy</Link>
               <Link to="/terms" className="btn btn-secondary btn-sm">Terms</Link>

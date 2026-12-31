@@ -340,6 +340,10 @@
   display: inline-flex;
 }
 
+.nav-apikeys-desktop {
+  display: none;
+}
+
 @media (min-width: 900px) {
   .navbar {
     padding: 0 var(--space-6);
@@ -349,6 +353,9 @@
   }
   .search-kbd {
     display: inline-block;
+  }
+  .nav-apikeys-desktop {
+    display: inline-flex;
   }
   .mobile-menu-btn {
     display: none;

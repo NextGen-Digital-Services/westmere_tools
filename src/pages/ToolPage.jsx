@@ -70,6 +70,30 @@ const PdfSharedWorkspace = lazy(() => import('../components/workspaces/pdf/PdfSh
 const WordToPdfWorkspace = lazy(() => import('../components/workspaces/pdf/PdfSpecialWorkspaces').then((m) => ({ default: m.WordToPdfWorkspace })));
 const SignPdfWorkspace = lazy(() => import('../components/workspaces/pdf/PdfSpecialWorkspaces').then((m) => ({ default: m.SignPdfWorkspace })));
 const PdfEditorWorkspace = lazy(() => import('../components/workspaces/pdf/PdfSpecialWorkspaces').then((m) => ({ default: m.PdfEditorWorkspace })));
+// SEO Studio lazy workspaces
+const MetaTitleWorkspace = lazy(() => import('../components/workspaces/seo/SeoGenerators').then((m) => ({ default: m.MetaTitleWorkspace })));
+const MetaDescWorkspace = lazy(() => import('../components/workspaces/seo/SeoGenerators').then((m) => ({ default: m.MetaDescWorkspace })));
+const SerpPreviewWorkspace = lazy(() => import('../components/workspaces/seo/SeoGenerators').then((m) => ({ default: m.SerpPreviewWorkspace })));
+const MetaTagWorkspace = lazy(() => import('../components/workspaces/seo/SeoGenerators').then((m) => ({ default: m.MetaTagWorkspace })));
+const RobotsWorkspace = lazy(() => import('../components/workspaces/seo/SeoGenerators').then((m) => ({ default: m.RobotsWorkspace })));
+const SitemapWorkspace = lazy(() => import('../components/workspaces/seo/SeoGenerators').then((m) => ({ default: m.SitemapWorkspace })));
+const SchemaWorkspace = lazy(() => import('../components/workspaces/seo/SeoGenerators').then((m) => ({ default: m.SchemaWorkspace })));
+const OpenGraphWorkspace = lazy(() => import('../components/workspaces/seo/SeoGenerators').then((m) => ({ default: m.OpenGraphWorkspace })));
+const UtmWorkspace = lazy(() => import('../components/workspaces/seo/SeoGenerators').then((m) => ({ default: m.UtmWorkspace })));
+const FaviconWorkspace = lazy(() => import('../components/workspaces/seo/SeoGenerators').then((m) => ({ default: m.FaviconWorkspace })));
+const CanonicalWorkspace = lazy(() => import('../components/workspaces/seo/SeoAnalysisAndNetwork').then((m) => ({ default: m.CanonicalWorkspace })));
+const BrokenLinksWorkspace = lazy(() => import('../components/workspaces/seo/SeoAnalysisAndNetwork').then((m) => ({ default: m.BrokenLinksWorkspace })));
+const SeoAuditWorkspace = lazy(() => import('../components/workspaces/seo/SeoAnalysisAndNetwork').then((m) => ({ default: m.SeoAuditWorkspace })));
+const DnsLookupWorkspace = lazy(() => import('../components/workspaces/seo/SeoAnalysisAndNetwork').then((m) => ({ default: m.DnsLookupWorkspace })));
+const IpLookupWorkspace = lazy(() => import('../components/workspaces/seo/SeoAnalysisAndNetwork').then((m) => ({ default: m.IpLookupWorkspace })));
+const NeedsBackendWorkspace = lazy(() => import('../components/workspaces/seo/SeoAnalysisAndNetwork').then((m) => ({ default: m.NeedsBackendWorkspace })));
+// AI Studio lazy workspaces
+const AiTextWorkspace = lazy(() => import('../components/workspaces/ai/AiTextWorkspace').then((m) => ({ default: m.AiTextWorkspace })));
+const ResumeBuilderWorkspace = lazy(() => import('../components/workspaces/ai/ResumeBuilderWorkspace').then((m) => ({ default: m.ResumeBuilderWorkspace })));
+const AiImageWorkspace = lazy(() => import('../components/workspaces/ai/AiImageAndAudioWorkspaces').then((m) => ({ default: m.AiImageWorkspace })));
+const AiBackgroundWorkspace = lazy(() => import('../components/workspaces/ai/AiImageAndAudioWorkspaces').then((m) => ({ default: m.AiBackgroundWorkspace })));
+const WhisperWorkspace = lazy(() => import('../components/workspaces/ai/AiImageAndAudioWorkspaces').then((m) => ({ default: m.WhisperWorkspace })));
+const TtsWorkspace = lazy(() => import('../components/workspaces/ai/AiImageAndAudioWorkspaces').then((m) => ({ default: m.TtsWorkspace })));
 
 export function LegacyToolRedirect() {
   const { slug } = useParams();
@@ -100,7 +124,9 @@ export function ToolPage({ studioId }) {
     tool.studio === 'developer-tools' ||
     tool.studio === 'text-tools' ||
     tool.studio === 'business-tools' ||
-    tool.studio === 'pdf-tools';
+    tool.studio === 'pdf-tools' ||
+    tool.studio === 'seo-tools' ||
+    tool.studio === 'ai-tools';
 
   const renderCustomWorkspace = () => {
     switch (tool.workspace) {
@@ -139,6 +165,28 @@ export function ToolPage({ studioId }) {
       case 'pdf-word': return <WordToPdfWorkspace key={tool.id} tool={tool} />;
       case 'pdf-sign': return <SignPdfWorkspace key={tool.id} tool={tool} />;
       case 'pdf-editor': return <PdfEditorWorkspace key={tool.id} tool={tool} />;
+      case 'seo-meta-title': return <MetaTitleWorkspace key={tool.id} tool={tool} />;
+      case 'seo-meta-desc': return <MetaDescWorkspace key={tool.id} tool={tool} />;
+      case 'seo-serp': return <SerpPreviewWorkspace key={tool.id} tool={tool} />;
+      case 'seo-meta-tags': return <MetaTagWorkspace key={tool.id} tool={tool} />;
+      case 'seo-robots': return <RobotsWorkspace key={tool.id} tool={tool} />;
+      case 'seo-sitemap': return <SitemapWorkspace key={tool.id} tool={tool} />;
+      case 'seo-schema': return <SchemaWorkspace key={tool.id} tool={tool} />;
+      case 'seo-og': return <OpenGraphWorkspace key={tool.id} tool={tool} />;
+      case 'seo-utm': return <UtmWorkspace key={tool.id} tool={tool} />;
+      case 'seo-favicon': return <FaviconWorkspace key={tool.id} tool={tool} />;
+      case 'seo-canonical': return <CanonicalWorkspace key={tool.id} tool={tool} />;
+      case 'seo-links': return <BrokenLinksWorkspace key={tool.id} tool={tool} />;
+      case 'seo-audit': return <SeoAuditWorkspace key={tool.id} tool={tool} />;
+      case 'seo-dns': return <DnsLookupWorkspace key={tool.id} tool={tool} />;
+      case 'seo-ip': return <IpLookupWorkspace key={tool.id} tool={tool} />;
+      case 'seo-needs-backend': return <NeedsBackendWorkspace key={tool.id} tool={tool} />;
+      case 'ai-text': return <AiTextWorkspace key={tool.id} tool={tool} />;
+      case 'ai-resume': return <ResumeBuilderWorkspace key={tool.id} tool={tool} />;
+      case 'ai-image': return <AiImageWorkspace key={tool.id} tool={tool} />;
+      case 'ai-bg': return <AiBackgroundWorkspace key={tool.id} tool={tool} />;
+      case 'ai-whisper': return <WhisperWorkspace key={tool.id} tool={tool} />;
+      case 'ai-tts': return <TtsWorkspace key={tool.id} tool={tool} />;
       default: return <StandardTextWorkspace key={tool.id} tool={tool} />;
     }
   };

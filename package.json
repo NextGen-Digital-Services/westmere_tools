@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.4.0",
     "@imgly/background-removal": "^1.7.0",
     "@jsquash/avif": "^2.1.1",
     "@jsquash/jpeg": "^1.6.0",
@@ -37,6 +38,7 @@
     "js-beautify": "^2.1.0",
     "jsbarcode": "^3.12.3",
     "jszip": "^3.10.2",
+    "kokoro-js": "^1.2.1",
     "lucide-react": "^0.475.0",
     "marked": "^18.4.5",
     "onnxruntime-web": "1.21.0",

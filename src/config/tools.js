@@ -3,6 +3,8 @@ import { DEVELOPER_TOOLS } from './developerTools';
 import { TEXT_TOOLS } from './textTools';
 import { BUSINESS_TOOLS } from './businessTools';
 import { PDF_TOOLS } from './pdfTools';
+import { SEO_TOOLS } from './seoTools';
+import { AI_TOOLS } from './aiTools';
 
 /**
  * Single registry for all WESTMERE TOOLS tools.
@@ -785,7 +787,7 @@ const IMAGE_TOOLS = [
   },
 ];
 
-export const TOOLS = [...IMAGE_TOOLS, ...DEVELOPER_TOOLS, ...TEXT_TOOLS, ...BUSINESS_TOOLS, ...PDF_TOOLS].map((tool) => ({
+export const TOOLS = [...IMAGE_TOOLS, ...DEVELOPER_TOOLS, ...TEXT_TOOLS, ...BUSINESS_TOOLS, ...PDF_TOOLS, ...SEO_TOOLS, ...AI_TOOLS].map((tool) => ({
   ...tool,
   canonicalUrl: `/${tool.studio}/${tool.slug}`,
 }));
@@ -851,6 +853,16 @@ export function getFiltersForStudio(studioId) {
     tools: 'Utilities',
     organize: 'Organize',
     edit: 'Edit & Sign',
+    onpage: 'On-Page',
+    generators: 'Generators',
+    audit: 'HTML Audit',
+    network: 'Network',
+    backend: 'Needs Backend',
+    writing: 'Writing',
+    marketing: 'Marketing',
+    career: 'Career',
+    media: 'Image Gen',
+    audio: 'Audio & Speech',
   };
   return [
     { id: 'all', label: 'All' },

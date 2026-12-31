@@ -1,6 +1,6 @@
 # WESTMERE TOOLS — Tool Status Matrix
 
-Last updated: **2026-12-31** (Phase 4 complete — **92 live tools**)
+Last updated: **2026-12-31** (Phase 6 complete — **110 Working + 3 Needs backend + 17 Needs API key = 130 total**)
 
 Legend:
 - **Working** — Implemented and verified locally in the browser with real outputs.
@@ -126,10 +126,60 @@ Legend:
 | PDF Editor | `/pdf-tools/pdf-editor` | Working | 2026-12-31 (route/build) | Overlay only; whiteout is NOT secure redaction. |
 | PDF Metadata Remover | `/pdf-tools/metadata-remover` | Working | 2026-12-31 (unit XMP + E2E) | Removes Info dict & XMP; re-reads output to verify. |
 
-## Upcoming Studios (Phases 5–7)
+## SEO Studio (`/seo-tools`) — 20 shown (15 new Working + 2 shared Working + 3 Needs backend, Phase 5)
+
+| Tool | Canonical URL | Status | Tested | Known limits |
+|---|---|---|---|---|
+| Meta Title Checker | `/seo-tools/meta-title-checker` | Working | 2026-12-31 (unit + route) | Guidance only (50–60 chars / ~600 px), not strict Google rules. |
+| Meta Description Checker | `/seo-tools/meta-description-checker` | Working | 2026-12-31 (unit + route) | Guidance only; search engines may rewrite snippets. |
+| SERP Preview | `/seo-tools/serp-preview` | Working | 2026-12-31 (route/build) | Simulation only; Google may rewrite titles/snippets. |
+| Meta Tag Generator | `/seo-tools/meta-tag-generator` | Working | 2026-12-31 (unit + route) | Escapes HTML; does not fetch canonical/og:image URLs. |
+| Robots.txt Generator | `/seo-tools/robots-txt-generator` | Working | 2026-12-31 (unit + E2E) | Path tester supports `*` and `$`; warns on `Disallow: /`. |
+| Sitemap Generator | `/seo-tools/sitemap-generator` | Working | 2026-12-31 (unit 50,001 split + E2E) | Does NOT crawl websites; splits at 50,000 URLs or 50 MB with index. |
+| Schema Markup Generator | `/seo-tools/schema-generator` | Working | 2026-12-31 (unit 7 types + XSS escape) | `</script>` escaped safely; rich results not guaranteed. |
+| Open Graph Generator | `/seo-tools/open-graph-generator` | Working | 2026-12-31 (route/build) | FB/LinkedIn/X previews; live `og:image` needs public HTTPS URL. |
+| UTM Builder | `/seo-tools/utm-builder` | Working | 2026-12-31 (unit exact + E2E + bulk CSV) | Preserves query & `#hash`; history stored locally. |
+| Favicon Generator | `/seo-tools/favicon-generator` | Working | 2026-12-31 (unit ICO + route) | Real PNG-in-ICO (16/32/48) + 180/192/512 PNG + manifest ZIP. |
+| Keyword Density Checker | `/text-tools/keyword-density-checker` (shared) | Working | 2026-12-31 (E2E redirect) | Canonical route in Text Studio (no duplicated engine). |
+| Slug Generator | `/text-tools/slug-generator` (shared) | Working | 2026-12-31 (E2E redirect) | Canonical route in Text Studio (no duplicated engine). |
+| Canonical Checker | `/seo-tools/canonical-checker` | Working | 2026-12-31 (unit + route) | Pasted HTML via `DOMParser`; no live URL fetching. |
+| Broken Link Checker | `/seo-tools/broken-link-checker` | Working | 2026-12-31 (unit + route) | Static HTML syntax/anchors only; **external/live links NOT verified**. |
+| SEO Audit | `/seo-tools/seo-audit` | Working | 2026-12-31 (unit + E2E responsive) | Transparent formula; PDF/CSV export; speed/indexing/backlinks NOT checked. |
+| DNS Lookup | `/seo-tools/dns-lookup` | Working | 2026-12-31 (unit mocked DoH + route) | Uses `cloudflare-dns.com` or `dns.google` DoH directly. |
+| IP Lookup | `/seo-tools/ip-lookup` | Working | 2026-12-31 (unit mocked + E2E private) | Uses `ipwho.is`; private/reserved IPs stay local (zero request). |
+| Redirect Checker | `/seo-tools/redirect-checker` | **Needs backend** | 2026-12-31 (contract + disabled UI) | CORS hides cross-origin redirect hops. NOT counted as Working. |
+| Website Status Checker | `/seo-tools/website-status-checker` | **Needs backend** | 2026-12-31 (contract + disabled UI) | CORS blocks reading cross-origin HTTP status codes. NOT counted as Working. |
+| Website Screenshot | `/seo-tools/website-screenshot` | **Needs backend** | 2026-12-31 (contract + disabled UI) | Requires headless browser backend. NOT counted as Working. |
+
+## AI Studio (`/ai-tools`) — 20 tools + `/settings/api-keys` (Phase 6)
+
+> **Live-key verification note:** No Gemini or OpenAI API key was supplied in this build environment. All 17 key-dependent tools are verified via mocked adapter unit tests (success, streaming, cancel, 401, 429 quota, timeout, offline) and Playwright no-key flows, and are honestly marked **Untested with live key** below.
+
+| Tool | Canonical URL | Status | Live Key | Known limits |
+|---|---|---|---|---|
+| Text Humanizer | `/ai-tools/text-humanizer` | **Needs API key** | Untested with live key | No detector-bypass claims. |
+| AI Summarizer | `/ai-tools/ai-summarizer` | **Needs API key** | Untested with live key | TXT/DOCX/PDF upload; lossless chunking >6,000 chars. |
+| Paragraph Rewriter | `/ai-tools/paragraph-rewriter` | **Needs API key** | Untested with live key | 3 variants by tone; English/Hindi/Urdu(RTL)/Hinglish. |
+| Grammar Checker | `/ai-tools/grammar-checker` | **Needs API key** | Untested with live key | Word diff with Accept / Reject controls. |
+| Email Writer | `/ai-tools/email-writer` | **Needs API key** | Untested with live key | Drafts Subject + body; does not send mail. |
+| Blog Title Generator | `/ai-tools/blog-title-generator` | **Needs API key** | Untested with live key | 10 titles with character counts. |
+| Product Description | `/ai-tools/product-description-generator` | **Needs API key** | Untested with live key | Grounded in supplied facts only. |
+| Hashtag Generator | `/ai-tools/hashtag-generator` (shared w/ Creator) | **Needs API key** | Untested with live key | Deduplicated locally; shared engine. |
+| Caption Generator | `/ai-tools/caption-generator` | **Needs API key** | Untested with live key | Platform, mood & CTA controls. |
+| YouTube Description | `/ai-tools/youtube-description-generator` | **Needs API key** | Untested with live key | Chapters only from supplied timestamps. |
+| Cover Letter Generator | `/ai-tools/cover-letter-generator` | **Needs API key** | Untested with live key | Grounded in provided experience. |
+| Meeting Summarizer | `/ai-tools/meeting-summarizer` | **Needs API key** | Untested with live key | Missing owners/dates marked "Not stated". |
+| FAQ Generator | `/ai-tools/faq-generator` | **Needs API key** | Untested with live key | Optional escaped `FAQPage` JSON-LD. |
+| Business Name Generator | `/ai-tools/business-name-generator` | **Needs API key** | Untested with live key | Domains & trademarks NOT checked. |
+| Ad Copy Generator | `/ai-tools/ad-copy-generator` | **Needs API key** | Untested with live key | Enforces/flags Google, Meta, LinkedIn, X char limits. |
+| Resume Builder | `/ai-tools/resume-builder` | **Working** | No key required | 3 templates, photo, reorder, selectable-text PDF, JSON backup. Optional AI wording suggestion. |
+| AI Image Generator | `/ai-tools/ai-image-generator` | **Needs API key** | Untested with live key | Requires image-capable model on user key. |
+| AI Background Generator | `/ai-tools/ai-background-generator` | **Needs API key** | Untested with live key | Local `bgRemove` (AGPL-3.0) keeps product pixels untouched. |
+| Voice to Text | `/ai-tools/voice-to-text` | **Working** | Local (no key) | Whisper via `@huggingface/transformers` worker; downloads ~40–75 MB ONNX model on first run (cached). Tested SRT/TXT pipeline; live CDN download untested offline. |
+| Text to Speech | `/ai-tools/text-to-speech` | **Working** | Local (no key) | `kokoro-js` English WAV (~80 MB model cached); non-English via browser voices (**playback only**). Tested WAV encoding; live CDN download untested offline. |
+
+## Upcoming Studios (Phase 7)
 
 | Studio | Route | Planned Phase |
 |---|---|---|
-| SEO Studio | `/seo-tools` | Phase 5 (`slug-generator` & `keyword-density-checker` live via `/text-tools/*`) |
-| AI Studio | `/ai-tools` | Phase 6 |
-| Creator Studio | `/creator-tools` | Phase 7 (`social-media-resizer` live via `/image-tools/social-media-resizer`) |
+| Creator Studio | `/creator-tools` | Phase 7 (`social-media-resizer` & `hashtag-generator` already linked canonically) |

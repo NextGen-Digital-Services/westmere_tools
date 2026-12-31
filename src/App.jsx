@@ -17,6 +17,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 // Lazy-load studio & tool shells so Home never pulls tool libraries
 const StudioPage = lazy(() => import('./pages/StudioPage').then((m) => ({ default: m.StudioPage })));
 const ToolPage = lazy(() => import('./pages/ToolPage').then((m) => ({ default: m.ToolPage })));
+const ApiKeysPage = lazy(() => import('./pages/ApiKeysPage').then((m) => ({ default: m.ApiKeysPage })));
 const LegacyToolRedirect = lazy(() =>
   import('./pages/ToolPage').then((m) => ({ default: m.LegacyToolRedirect }))
 );
@@ -71,6 +72,7 @@ export default function App() {
                     />
                   ))}
 
+                  <Route path="/settings/api-keys" element={<ApiKeysPage />} />
                   <Route path="/about" element={<AboutPage />} />
                   <Route path="/privacy" element={<PrivacyPage />} />
                   <Route path="/terms" element={<TermsPage />} />

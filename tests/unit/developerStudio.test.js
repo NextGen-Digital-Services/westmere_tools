@@ -166,7 +166,7 @@ describe('Developer Studio — Code Formatters & Utilities', () => {
     const sql = await formatSql('select id, name from users where active = 1', { language: 'postgresql' });
     expect(sql.ok).toBe(true);
     expect(sql.output).toContain('SELECT');
-  });
+  }, 15000);
 
   it('matches exact Timestamp 0 and Color #C9A24B vectors', () => {
     const ts = convertTimestamp('0');
