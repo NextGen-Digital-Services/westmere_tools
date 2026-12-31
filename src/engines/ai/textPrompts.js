@@ -235,7 +235,7 @@ export async function extractTextFromFile(file) {
     return paras.filter(Boolean).join('\n\n');
   }
   if (name.endsWith('.pdf') || file.type === 'application/pdf') {
-    const { getPdfJs } = await import('../pdf/pdfJsLoader');
+    const { getPdfJs } = await import('../pdf/pdfjsLoader');
     const pdfjs = await getPdfJs();
     const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
     const pages = [];

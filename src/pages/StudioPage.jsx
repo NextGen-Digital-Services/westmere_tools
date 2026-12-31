@@ -159,7 +159,7 @@ export function StudioPage({ studioId }) {
             </>
           )}
 
-          {studio.phase > 6 && (
+          {studio.phase > 7 && (
             <div
               className="info-card"
               style={{ marginTop: studioTools.length > 0 ? 32 : 0, maxWidth: 680 }}

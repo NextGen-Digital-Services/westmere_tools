@@ -94,6 +94,18 @@ const AiImageWorkspace = lazy(() => import('../components/workspaces/ai/AiImageA
 const AiBackgroundWorkspace = lazy(() => import('../components/workspaces/ai/AiImageAndAudioWorkspaces').then((m) => ({ default: m.AiBackgroundWorkspace })));
 const WhisperWorkspace = lazy(() => import('../components/workspaces/ai/AiImageAndAudioWorkspaces').then((m) => ({ default: m.WhisperWorkspace })));
 const TtsWorkspace = lazy(() => import('../components/workspaces/ai/AiImageAndAudioWorkspaces').then((m) => ({ default: m.TtsWorkspace })));
+// Creator Studio lazy workspaces
+const VideoCompressorWorkspace = lazy(() => import('../components/workspaces/creator/CreatorMediaWorkspaces').then((m) => ({ default: m.VideoCompressorWorkspace })));
+const VideoToGifWorkspace = lazy(() => import('../components/workspaces/creator/CreatorMediaWorkspaces').then((m) => ({ default: m.VideoToGifWorkspace })));
+const GifCompressorWorkspace = lazy(() => import('../components/workspaces/creator/CreatorMediaWorkspaces').then((m) => ({ default: m.GifCompressorWorkspace })));
+const AudioConverterWorkspace = lazy(() => import('../components/workspaces/creator/CreatorMediaWorkspaces').then((m) => ({ default: m.AudioConverterWorkspace })));
+const AudioTrimmerWorkspace = lazy(() => import('../components/workspaces/creator/CreatorMediaWorkspaces').then((m) => ({ default: m.AudioTrimmerWorkspace })));
+const VideoToMp3Workspace = lazy(() => import('../components/workspaces/creator/CreatorMediaWorkspaces').then((m) => ({ default: m.VideoToMp3Workspace })));
+const SubtitleGeneratorWorkspace = lazy(() => import('../components/workspaces/creator/CreatorMediaWorkspaces').then((m) => ({ default: m.SubtitleGeneratorWorkspace })));
+const YtThumbnailResizerWorkspace = lazy(() => import('../components/workspaces/creator/CreatorImageAndAiWorkspaces').then((m) => ({ default: m.YtThumbnailResizerWorkspace })));
+const YtThumbnailDownloaderWorkspace = lazy(() => import('../components/workspaces/creator/CreatorImageAndAiWorkspaces').then((m) => ({ default: m.YtThumbnailDownloaderWorkspace })));
+const IgGridMakerWorkspace = lazy(() => import('../components/workspaces/creator/CreatorImageAndAiWorkspaces').then((m) => ({ default: m.IgGridMakerWorkspace })));
+const CreatorAiWorkspace = lazy(() => import('../components/workspaces/creator/CreatorImageAndAiWorkspaces').then((m) => ({ default: m.CreatorAiWorkspace })));
 
 export function LegacyToolRedirect() {
   const { slug } = useParams();
@@ -126,7 +138,8 @@ export function ToolPage({ studioId }) {
     tool.studio === 'business-tools' ||
     tool.studio === 'pdf-tools' ||
     tool.studio === 'seo-tools' ||
-    tool.studio === 'ai-tools';
+    tool.studio === 'ai-tools' ||
+    tool.studio === 'creator-tools';
 
   const renderCustomWorkspace = () => {
     switch (tool.workspace) {
@@ -187,6 +200,17 @@ export function ToolPage({ studioId }) {
       case 'ai-bg': return <AiBackgroundWorkspace key={tool.id} tool={tool} />;
       case 'ai-whisper': return <WhisperWorkspace key={tool.id} tool={tool} />;
       case 'ai-tts': return <TtsWorkspace key={tool.id} tool={tool} />;
+      case 'creator-video-compress': return <VideoCompressorWorkspace key={tool.id} tool={tool} />;
+      case 'creator-video-gif': return <VideoToGifWorkspace key={tool.id} tool={tool} />;
+      case 'creator-gif-compress': return <GifCompressorWorkspace key={tool.id} tool={tool} />;
+      case 'creator-audio-convert': return <AudioConverterWorkspace key={tool.id} tool={tool} />;
+      case 'creator-audio-trim': return <AudioTrimmerWorkspace key={tool.id} tool={tool} />;
+      case 'creator-video-mp3': return <VideoToMp3Workspace key={tool.id} tool={tool} />;
+      case 'creator-subtitles': return <SubtitleGeneratorWorkspace key={tool.id} tool={tool} />;
+      case 'creator-yt-resize': return <YtThumbnailResizerWorkspace key={tool.id} tool={tool} />;
+      case 'creator-yt-download': return <YtThumbnailDownloaderWorkspace key={tool.id} tool={tool} />;
+      case 'creator-ig-grid': return <IgGridMakerWorkspace key={tool.id} tool={tool} />;
+      case 'creator-ai': return <CreatorAiWorkspace key={tool.id} tool={tool} />;
       default: return <StandardTextWorkspace key={tool.id} tool={tool} />;
     }
   };

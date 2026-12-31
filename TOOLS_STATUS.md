@@ -1,6 +1,6 @@
 # WESTMERE TOOLS — Tool Status Matrix
 
-Last updated: **2026-12-31** (Phase 6 complete — **110 Working + 3 Needs backend + 17 Needs API key = 130 total**)
+Last updated: **2026-12-31** (Phase 7 complete — **All 8 studios live: 120 Working + 3 Needs backend + 20 Needs API key = 143 total unique tools**)
 
 Legend:
 - **Working** — Implemented and verified locally in the browser with real outputs.
@@ -178,8 +178,24 @@ Legend:
 | Voice to Text | `/ai-tools/voice-to-text` | **Working** | Local (no key) | Whisper via `@huggingface/transformers` worker; downloads ~40–75 MB ONNX model on first run (cached). Tested SRT/TXT pipeline; live CDN download untested offline. |
 | Text to Speech | `/ai-tools/text-to-speech` | **Working** | Local (no key) | `kokoro-js` English WAV (~80 MB model cached); non-English via browser voices (**playback only**). Tested WAV encoding; live CDN download untested offline. |
 
-## Upcoming Studios (Phase 7)
+## Creator Studio (`/creator-tools`) — 15 shown (10 new Working + 3 new Needs API key + 2 shared, Phase 7)
 
-| Studio | Route | Planned Phase |
-|---|---|---|
-| Creator Studio | `/creator-tools` | Phase 7 (`social-media-resizer` & `hashtag-generator` already linked canonically) |
+| Tool | Canonical URL | Status | Tested | Known limits |
+|---|---|---|---|---|
+| Video Compressor | `/creator-tools/video-compressor` | Working | 2026-12-31 (unit probe + route) | Self-hosted `ffmpeg.wasm`; 250 MB desktop / 75 MB mobile limit. Target size approx.; keeps original if not smaller. |
+| Video to GIF | `/creator-tools/video-to-gif` | Working | 2026-12-31 (route/build) | Two-pass palette; warns on clips >15 s. |
+| GIF Compressor | `/creator-tools/gif-compressor` | Working | 2026-12-31 (route/build) | Palette colours, FPS, scale; preserves transparency. |
+| Audio Converter | `/creator-tools/audio-converter` | Working | 2026-12-31 (route/build) | Batch MP3/WAV/AAC + ZIP via `ffmpeg.wasm`. |
+| Audio Trimmer | `/creator-tools/audio-trimmer` | Working | 2026-12-31 (route/build) | Waveform canvas, typed start/end, fade in/out. |
+| Video to MP3 | `/creator-tools/video-to-mp3` | Working | 2026-12-31 (unit no-audio probe + route) | Refuses videos with no audio track. |
+| Subtitle Generator | `/creator-tools/subtitle-generator` | Working | 2026-12-31 (unit SRT/VTT/split/merge + route) | FFmpeg extract → Whisper worker; accuracy varies. |
+| YouTube Thumbnail Resizer | `/creator-tools/youtube-thumbnail-resizer` | Working | 2026-12-31 (route/build) | 1280×720 (16:9), timestamp safe-area overlay, ≤2 MB target. |
+| YouTube Thumbnail Downloader | `/creator-tools/youtube-thumbnail-downloader` | Working | 2026-12-31 (unit 5 URL forms + E2E) | Filters 120×90 placeholder; user must have reuse rights. |
+| Instagram Grid Maker | `/creator-tools/instagram-grid-maker` | Working | 2026-12-31 (unit 3×3 order + route) | Default **3:4** current IG profile grid; numbered ZIP (#1 bottom-right). |
+| Social Media Post Resizer | `/image-tools/social-media-resizer` (shared) | Working | 2026-12-31 (E2E redirect) | Canonical route in Image Studio. |
+| Hashtag Generator | `/ai-tools/hashtag-generator` (shared) | **Needs API key** | 2026-12-31 (E2E redirect) | Canonical route in AI Studio. |
+| Instagram Bio Generator | `/creator-tools/instagram-bio-generator` | **Needs API key** | Untested with live key | Enforces 150-char IG limit; no trending claims. |
+| YouTube Tags Generator | `/creator-tools/youtube-tags-generator` | **Needs API key** | Untested with live key | Exact 500-char total limit + dedupe; no ranking claims. |
+| Thumbnail Text Generator | `/creator-tools/thumbnail-text-generator` | **Needs API key** | Untested with live key | Short readable hook lines; copy one or all. |
+
+> **Browser QA note:** Automated Playwright tests verified **Desktop Chromium** (`360px`, `768px`, `1440px`, light & dark). Android Chrome and Safari physical device runs and live 10-job heavy video transcode soak tests were **not executed** in this headless Windows CI environment.

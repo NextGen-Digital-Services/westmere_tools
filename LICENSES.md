@@ -8,7 +8,8 @@ This file tracks every third-party library, WebAssembly binary, and runtime AI m
 |---|---|---|
 | **`@imgly/background-removal`** | **AGPL-3.0** | **RESTRICTIVE.** Commercial SaaS or closed-source redistribution requires AGPL-3.0 compliance (releasing source code of modifications) or obtaining a commercial licence from IMG.LY. Isolated in `src/engines/image/bgRemove.js`. |
 | **`heic-to`** | **LGPL-3.0** | **Weak copyleft.** Bundles libheif/libde265 compiled to WASM. Commercial distributors must satisfy LGPL-3.0 obligations for those components. Isolated in `src/engines/image/heic.js`. |
-| *`ffmpeg.wasm` core (planned, Phase 7)* | *LGPL-2.1+ or GPL-2.0+ depending on build flags* | *Not yet installed.* Standard `@ffmpeg/core` is LGPL unless built with GPL codecs such as `libx264`. Will be verified and flagged explicitly when Phase 7 installs it. |
+| **`@ffmpeg/core` (self-hosted in `public/ffmpeg/`)** | **GPL-2.0+ / LGPL-2.1+ (check build flags!)** | **RESTRICTIVE IF GPL CODECS ENABLED.** Standard `@ffmpeg/core` builds include `libx264` / `libx265` / `libmp3lame` — confirm GPL-2.0+ compliance (distributing complete corresponding source or using a custom LGPL-only build) before proprietary commercial distribution. Self-hosted locally (`public/ffmpeg/ffmpeg-core.js` + `.wasm`). |
+| **`@ffmpeg/ffmpeg`, `@ffmpeg/util`** | MIT | JavaScript wrapper for `ffmpeg.wasm` Web Worker (does not relicense FFmpeg codecs inside `@ffmpeg/core`). |
 
 ## Permissive Libraries & Models (Currently Installed)
 

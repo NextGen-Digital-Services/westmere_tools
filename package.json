@@ -12,6 +12,9 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@ffmpeg/core": "^0.13.0",
+    "@ffmpeg/ffmpeg": "^0.13.0",
+    "@ffmpeg/util": "^0.13.0",
     "@huggingface/transformers": "^4.4.0",
     "@imgly/background-removal": "^1.7.0",
     "@jsquash/avif": "^2.1.1",
