@@ -40,4 +40,7 @@ This file tracks every third-party library, WebAssembly binary, and runtime AI m
 | `marked` (18.4.5) | MIT | Markdown to HTML (Text Studio) |
 | `turndown` (7.2.5) | MIT | HTML to Markdown (Text Studio) |
 | `spark-md5` (3.0.2) | MIT (or WTFPL dual; MIT elected) | MD5 hashing (Developer Studio) |
+| `decimal.js` (10.6.0) | MIT | Exact decimal money math (Business Studio) |
+| `jsbarcode` (3.12.3) | MIT | Barcode generator (Business Studio) |
+| `html2canvas` (1.4.1) | MIT | Browser-shaped A4 PDF export (Business Studio) |
 | `vitest`, `jsdom`, `@playwright/test` | MIT / Apache-2.0 | Testing (devDependencies only) |

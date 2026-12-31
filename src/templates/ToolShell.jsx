@@ -114,6 +114,11 @@ export function ToolShell({ tool, activeStudioId, children }) {
                     <li key={i}>{step}</li>
                   ))}
                 </ol>
+                {tool.formula && (
+                  <div className="alert alert-info" style={{ marginTop: 12, fontSize: 12.5, fontFamily: 'var(--font-mono)' }}>
+                    <span><strong>Formula:</strong> {tool.formula}</span>
+                  </div>
+                )}
                 {tool.limitation && (
                   <div className="alert alert-info" style={{ marginTop: 16, fontSize: 13 }}>
                     <span>

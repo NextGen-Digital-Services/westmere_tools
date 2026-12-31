@@ -1,6 +1,6 @@
 # WESTMERE TOOLS — Tool Status Matrix
 
-Last updated: **2026-12-31** (Phase 2 complete — **58 live tools**)
+Last updated: **2026-12-31** (Phase 3 complete — **75 live tools**)
 
 Legend:
 - **Working** — Implemented and verified locally in the browser with real outputs.
@@ -81,11 +81,32 @@ Legend:
 | Social Media Resizer | `/image-tools/social-media-resizer` (shared w/ Creator) | Working | 2026-12-31 (route/build) | Crop mode centres automatically. |
 | Image Watermark Remover | `/image-tools/watermark-remover` | Working | 2026-12-31 (E2E) | Requires permission checkbox; no auto stock-watermark removal. |
 
-## Upcoming Studios (Phases 3–7)
+## Business Studio (`/business-tools`) — 17 tools (Phase 3)
+
+| Tool | Canonical URL | Status | Tested | Known limits |
+|---|---|---|---|---|
+| Invoice Generator | `/business-tools/invoice-generator` | Working | 2026-12-31 (unit + E2E PDF) | Drafts/clients stored locally; export JSON backups. Print CSS recommended for complex Hindi/Urdu shaping. |
+| Quotation Generator | `/business-tools/quotation-generator` | Working | 2026-12-31 (unit + E2E PDF + convert) | 1-click Convert to Invoice copies into Invoice draft. |
+| Purchase Order Generator | `/business-tools/purchase-order-generator` | Working | 2026-12-31 (E2E multi-page PDF) | Repeats table header across pages with no cut rows. |
+| GST Calculator | `/business-tools/gst-calculator` | Working | 2026-12-31 (unit vector + E2E) | Exact `decimal.js` math; verify HSN/SAC rates. |
+| Profit Margin Calculator | `/business-tools/profit-margin-calculator` | Working | 2026-12-31 (unit vector + E2E) | Margin vs markup + solve from target margin. |
+| Discount Calculator | `/business-tools/discount-calculator` | Working | 2026-12-31 (unit vector + route) | Sequential stacked discounts. |
+| Percentage Calculator | `/business-tools/percentage-calculator` | Working | 2026-12-31 (unit + route) | Rejects division by zero. |
+| Loan EMI Calculator | `/business-tools/loan-emi-calculator` | Working | 2026-12-31 (unit vectors + E2E) | Handles 0% interest; amortisation table + CSV export. |
+| Salary Calculator | `/business-tools/salary-calculator` | Working | 2026-12-31 (unit + route) | Editable components only; no hardcoded tax slabs. |
+| Age Calculator | `/business-tools/age-calculator` | Working | 2026-12-31 (unit vector + E2E) | Leap-day safe UTC calendar math. |
+| Date Difference Calculator | `/business-tools/date-difference-calculator` | Working | 2026-12-31 (unit vector + route) | Editable weekend days; public holidays not subtracted. |
+| Time Zone Converter | `/business-tools/time-zone-converter` | Working | 2026-12-31 (unit vector + E2E) | `Intl` IANA DST-safe multi-city conversion. |
+| Currency Converter | `/business-tools/currency-converter` | Working | 2026-12-31 (unit + route) | Fetches `open.er-api.com` (indicative rates), caches last rates offline. |
+| Payment QR Generator | `/business-tools/payment-qr-generator` | Working | 2026-12-31 (unit + route) | Builds `upi://pay` QR; payment is **NOT verified**. |
+| Business Card Maker | `/business-tools/business-card-maker` | Working | 2026-12-31 (route/build) | 3.5 × 2 in front/back PNG & print PDF with vCard QR. |
+| Barcode Generator | `/business-tools/barcode-generator` | Working | 2026-12-31 (unit vector + E2E) | CODE128, EAN-13, UPC, CODE39 with check digit validation. |
+| Expense Calculator | `/business-tools/expense-calculator` | Working | 2026-12-31 (unit + E2E) | Saved locally in `localStorage`; category chart + CSV import/export. |
+
+## Upcoming Studios (Phases 4–7)
 
 | Studio | Route | Planned Phase |
 |---|---|---|
-| Business Studio | `/business-tools` | Phase 3 |
 | PDF Studio | `/pdf-tools` | Phase 4 (`jpg-to-pdf` live via `/image-tools/jpg-to-pdf`) |
 | SEO Studio | `/seo-tools` | Phase 5 (`slug-generator` & `keyword-density-checker` live via `/text-tools/*`) |
 | AI Studio | `/ai-tools` | Phase 6 |

@@ -49,6 +49,16 @@ import {
   Diff,
   BarChart3,
   FlipHorizontal2,
+  Receipt,
+  Percent,
+  Landmark,
+  Wallet,
+  CalendarDays,
+  Globe,
+  IdCard,
+  ScanBarcode,
+  TrendingUp,
+  Tag,
 } from 'lucide-react';
 
 const ICON_MAP = {
@@ -101,6 +111,16 @@ const ICON_MAP = {
   Diff,
   BarChart3,
   FlipHorizontal2,
+  Receipt,
+  Percent,
+  Landmark,
+  Wallet,
+  CalendarDays,
+  Globe,
+  IdCard,
+  ScanBarcode,
+  TrendingUp,
+  Tag,
 };
 
 export function ToolIcon({ name, size = 20, strokeWidth = 2, className = '' }) {

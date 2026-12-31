@@ -48,6 +48,22 @@ const LoremWorkspace = lazy(() => import('../components/workspaces/text/TextSpec
 const KeywordsWorkspace = lazy(() => import('../components/workspaces/text/TextSpecialWorkspaces').then((m) => ({ default: m.KeywordsWorkspace })));
 const ReadingTimeWorkspace = lazy(() => import('../components/workspaces/text/TextSpecialWorkspaces').then((m) => ({ default: m.ReadingTimeWorkspace })));
 const MarkdownWorkspace = lazy(() => import('../components/workspaces/text/TextSpecialWorkspaces').then((m) => ({ default: m.MarkdownWorkspace })));
+// Business Studio lazy workspaces
+const DocumentBuilderWorkspace = lazy(() => import('../components/workspaces/business/DocumentBuilderWorkspace').then((m) => ({ default: m.DocumentBuilderWorkspace })));
+const GstWorkspace = lazy(() => import('../components/workspaces/business/BusinessCalculators').then((m) => ({ default: m.GstWorkspace })));
+const MarginWorkspace = lazy(() => import('../components/workspaces/business/BusinessCalculators').then((m) => ({ default: m.MarginWorkspace })));
+const DiscountWorkspace = lazy(() => import('../components/workspaces/business/BusinessCalculators').then((m) => ({ default: m.DiscountWorkspace })));
+const PercentageWorkspace = lazy(() => import('../components/workspaces/business/BusinessCalculators').then((m) => ({ default: m.PercentageWorkspace })));
+const EmiWorkspace = lazy(() => import('../components/workspaces/business/BusinessCalculators').then((m) => ({ default: m.EmiWorkspace })));
+const SalaryWorkspace = lazy(() => import('../components/workspaces/business/BusinessCalculators').then((m) => ({ default: m.SalaryWorkspace })));
+const AgeWorkspace = lazy(() => import('../components/workspaces/business/BusinessCalculators').then((m) => ({ default: m.AgeWorkspace })));
+const DateDiffWorkspace = lazy(() => import('../components/workspaces/business/BusinessCalculators').then((m) => ({ default: m.DateDiffWorkspace })));
+const TimeZoneWorkspace = lazy(() => import('../components/workspaces/business/BusinessCalculators').then((m) => ({ default: m.TimeZoneWorkspace })));
+const CurrencyWorkspace = lazy(() => import('../components/workspaces/business/BusinessTools').then((m) => ({ default: m.CurrencyWorkspace })));
+const UpiQrWorkspace = lazy(() => import('../components/workspaces/business/BusinessTools').then((m) => ({ default: m.UpiQrWorkspace })));
+const BusinessCardWorkspace = lazy(() => import('../components/workspaces/business/BusinessTools').then((m) => ({ default: m.BusinessCardWorkspace })));
+const BarcodeWorkspace = lazy(() => import('../components/workspaces/business/BusinessTools').then((m) => ({ default: m.BarcodeWorkspace })));
+const ExpenseWorkspace = lazy(() => import('../components/workspaces/business/BusinessTools').then((m) => ({ default: m.ExpenseWorkspace })));
 
 export function LegacyToolRedirect() {
   const { slug } = useParams();
@@ -74,9 +90,12 @@ export function ToolPage({ studioId }) {
     return <Navigate to={getCanonicalToolUrl(tool)} replace />;
   }
 
-  const isDevOrText = tool.studio === 'developer-tools' || tool.studio === 'text-tools';
+  const isCustomWorkspace =
+    tool.studio === 'developer-tools' ||
+    tool.studio === 'text-tools' ||
+    tool.studio === 'business-tools';
 
-  const renderDevOrTextWorkspace = () => {
+  const renderCustomWorkspace = () => {
     switch (tool.workspace) {
       case 'dev-json-format': return <JsonFormatterWorkspace key={tool.id} tool={tool} />;
       case 'dev-jwt': return <JwtWorkspace key={tool.id} tool={tool} />;
@@ -93,13 +112,28 @@ export function ToolPage({ studioId }) {
       case 'text-keywords': return <KeywordsWorkspace key={tool.id} tool={tool} />;
       case 'text-reading-time': return <ReadingTimeWorkspace key={tool.id} tool={tool} />;
       case 'text-md-html': return <MarkdownWorkspace key={tool.id} tool={tool} />;
+      case 'biz-document': return <DocumentBuilderWorkspace key={tool.id} tool={tool} />;
+      case 'biz-gst': return <GstWorkspace key={tool.id} tool={tool} />;
+      case 'biz-margin': return <MarginWorkspace key={tool.id} tool={tool} />;
+      case 'biz-discount': return <DiscountWorkspace key={tool.id} tool={tool} />;
+      case 'biz-percentage': return <PercentageWorkspace key={tool.id} tool={tool} />;
+      case 'biz-emi': return <EmiWorkspace key={tool.id} tool={tool} />;
+      case 'biz-salary': return <SalaryWorkspace key={tool.id} tool={tool} />;
+      case 'biz-age': return <AgeWorkspace key={tool.id} tool={tool} />;
+      case 'biz-date-diff': return <DateDiffWorkspace key={tool.id} tool={tool} />;
+      case 'biz-timezone': return <TimeZoneWorkspace key={tool.id} tool={tool} />;
+      case 'biz-currency': return <CurrencyWorkspace key={tool.id} tool={tool} />;
+      case 'biz-upi-qr': return <UpiQrWorkspace key={tool.id} tool={tool} />;
+      case 'biz-card': return <BusinessCardWorkspace key={tool.id} tool={tool} />;
+      case 'biz-barcode': return <BarcodeWorkspace key={tool.id} tool={tool} />;
+      case 'biz-expense': return <ExpenseWorkspace key={tool.id} tool={tool} />;
       default: return <StandardTextWorkspace key={tool.id} tool={tool} />;
     }
   };
 
   return (
     <ToolShell tool={tool} activeStudioId={studioId}>
-      {isDevOrText ? (
+      {isCustomWorkspace ? (
         <Suspense
           fallback={
             <div className="stage-card" style={{ padding: 40, textAlign: 'center' }}>
@@ -108,7 +142,7 @@ export function ToolPage({ studioId }) {
             </div>
           }
         >
-          {renderDevOrTextWorkspace()}
+          {renderCustomWorkspace()}
         </Suspense>
       ) : (
         <FileToolWorkspace key={tool.id} tool={tool} />

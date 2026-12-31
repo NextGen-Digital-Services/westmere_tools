@@ -144,3 +144,40 @@ img, svg, canvas {
     scroll-behavior: auto !important;
   }
 }
+
+/* Print CSS for Invoice / Quotation / Purchase Order A4 export */
+@media print {
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  .navbar,
+  .footer,
+  .tool-page-head,
+  .no-print,
+  .section-subtle {
+    display: none !important;
+  }
+  .workspace-section {
+    padding: 0 !important;
+  }
+  .print-only-sheet {
+    display: block !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+  .print-only-sheet thead {
+    display: table-header-group;
+  }
+  .print-only-sheet tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
